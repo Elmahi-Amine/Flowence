@@ -7,7 +7,7 @@ import { Helmet } from "react-helmet-async";
 import Card from "@mui/material/Card";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
-import { CardActions } from "@mui/material";
+import { CardActions, CardMedia } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
@@ -100,8 +100,24 @@ const Login = () => {
         >
           <DarkModeToggle />
         </CardActions>
-
-        <CardHeader title="Login" subheader="Please enter your credentials" />
+        <CardMedia>
+          <img
+            src={isDarkMode ? "/images/logo_dark.png" : "/images/logo_light.png"}
+            alt="Logo"
+            style={{
+              width: "100px",
+              height: "auto",
+              objectFit: "contain",
+              margin: "auto",
+              display: "block",
+              paddingTop: "20px",
+            }}
+          />
+        </CardMedia>
+        <CardHeader
+          title="Login"
+          subheader="Please enter your credentials"
+        />
 
         {/* Wrap inputs + button in a real form */}
         <Box component="form" noValidate onSubmit={handleSubmit}>
