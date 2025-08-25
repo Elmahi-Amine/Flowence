@@ -1,103 +1,178 @@
 //react
-import React, { useContext, useEffect, useState } from "react";
-//helmet
-import { Helmet } from 'react-helmet-async';
-//mui
-import  Card  from '@mui/material/Card';
-import  CardHeader  from '@mui/material/CardHeader';
-import  CardContent from '@mui/material/CardContent';
-import  { CardActions } from "@mui/material";
+import React, { useContext, useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+// helmet
+import { Helmet } from "react-helmet-async";
+// mui
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import { CardActions } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-import Link from '@mui/material/Link';
-
-// mui icons
-import LoginIcon from '@mui/icons-material/Login';
-
-//app components
-import  ActionBar  from "../components/navigation/ActionBar";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box"; // <-- add this
+// icons
+import LoginIcon from "@mui/icons-material/Login";
+// app
 import DarkModeToggle from "../components/navigation/DarkModeToggle";
 import { DarkModeContext } from "../contexts/DarkModeContext";
 
-
 const Login = () => {
-  
-  const [formData, setFormData] = useState({ username: '', password: '' });
-  const [isError, setError] = useState(false);
+  const [formData, setFormData] = useState({ username: "", password: "" });
+  const [errors, setErrors] = useState<{ username?: string; password?: string }>(
+    {}
+  );
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const darkModeContext = useContext(DarkModeContext);
   const isDarkMode = darkModeContext?.isDarkMode ?? false;
+  const navigate = useNavigate();
 
-  // handle form input change
+  // refs
+  const passwordRef = useRef<HTMLInputElement>(null);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData((p) => ({ ...p, [name]: value }));
+    setErrors((p) => ({ ...p, [name]: "" }));
   };
-  // handle form submission
+
+  const validateForm = () => {
+    const formErrors: { username?: string; password?: string } = {};
+    if (!formData.username.trim()) formErrors.username = "Username is required";
+    if (!formData.password.trim()) formErrors.password = "Password is required";
+    setErrors(formErrors);
+    return Object.keys(formErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('submit:', formData);
+    if (!validateForm()) return;
+
+    if (formData.username === "user" && formData.password === "user") {
+      navigate("/dashboard");
+    } else {
+      setErrors({
+        username: "Incorrect username or password",
+        password: "Incorrect username or password",
+      });
+      setIsError(true);
+      setErrorMessage("Invalid username or password");
+    }
   };
+
   useEffect(() => {
     if (isError) {
-      const timer = setTimeout(() => alert('error'), 5000);
-      return () => clearTimeout(timer);
+      const timer = setInterval(() => console.log(errorMessage), 3000);
+      return () => clearInterval(timer);
     }
-  }, [isError]);
+  }, [isError, errorMessage]);
 
   return (
     <>
       <Helmet>
         <title>Login</title>
-        <meta name="description" content="Login to your account" />
+        <meta name="description" content="Login to your FlowenceInvoices account" />
       </Helmet>
-      <ActionBar />
-      <Card sx={{ 
-          position: 'relative',  
-          maxWidth: 400,
-          minWidth:300,
-          borderRadius: 5,
-          margin: 'auto',
-          fontSize: '12px',
-          marginTop: '10%' ,
-          boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19)'}}
-      >
-        <CardActions sx={{           
-          position: "absolute",
-          top: 0,
-          left: 0,
-          padding: 1}}>
-          <DarkModeToggle/>
-        </CardActions>
-        <CardHeader
-          title="Login"
-          subheader="Please enter your credentials"
-         />
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2,margin:3 }}>
-          <TextField label="Username" variant="standard" value={formData.username} onChange={handleChange} name="username" />
-        
-          <TextField label="Password" variant="standard" type="password" value={formData.password} onChange={handleChange} name="password" />
-        </CardContent>
-        <CardActions sx={{ display: 'flex', justifyContent: 'space-between', padding: 2 }}>
 
-          <Link
-            component="button"
-            variant="body2"
-            onClick={() => {
-              console.info("I'm a button.");
+      <Card
+        sx={{
+          position: "relative",
+          maxWidth: 400,
+          minWidth: 300,
+          borderRadius: 5,
+          margin: "auto",
+          fontSize: "12px",
+          marginTop: "10%",
+          boxShadow:
+            "0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19)",
+        }}
+      >
+        <CardActions
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            padding: 1,
+          }}
+        >
+          <DarkModeToggle />
+        </CardActions>
+
+        <CardHeader title="Login" subheader="Please enter your credentials" />
+
+        {/* Wrap inputs + button in a real form */}
+        <Box component="form" noValidate onSubmit={handleSubmit}>
+          <CardContent
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              margin: 3,
             }}
           >
-            Forgot Password?
-          </Link>
-          <Button variant='contained' sx={{ borderRadius: 5,
-            '&:active': { bgcolor: isDarkMode ? 'grey.800' : 'grey.600' }
-          }} onClick={handleSubmit}>
-            Login
-            <LoginIcon />
-          </Button>            
-        </CardActions>
+            {/* Username Field */}
+            <TextField
+              label="Username"
+              variant="standard"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              error={Boolean(errors.username)}
+              helperText={errors.username}
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault(); // prevent form submit here
+                  passwordRef.current?.focus(); // jump to password
+                }
+              }}
+            />
+
+            {/* Password Field */}
+            <TextField
+              label="Password"
+              variant="standard"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              error={Boolean(errors.password)}
+              helperText={errors.password}
+              inputRef={passwordRef} // <-- attach the ref to the input
+              // no onKeyDown needed: Enter will submit the form by default
+            />
+          </CardContent>
+
+          <CardActions sx={{ display: "flex", justifyContent: "space-between", padding: 2 }}>
+            <Link
+              component="button"
+              variant="body2"
+              onClick={() => {
+                console.info("Forgot password clicked");
+              }}
+            >
+              Forgot Password?
+            </Link>
+
+            <Button
+              type="submit" // <-- make it a submit button
+              variant="contained"
+              sx={{
+                borderRadius: 5,
+                "&:active": { bgcolor: isDarkMode ? "grey.800" : "grey.600" },
+              }}
+            >
+              Login
+              <LoginIcon />
+            </Button>
+          </CardActions>
+        </Box>
       </Card>
-      
     </>
   );
-}
+};
+
 export default Login;
