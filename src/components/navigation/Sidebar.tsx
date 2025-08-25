@@ -7,6 +7,7 @@ import {
   ListItemText,
   Toolbar,
   Box,
+  Typography,
 } from "@mui/material";
 
 // Icons
@@ -28,15 +29,16 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       sx={{
         width: drawerWidth,
         left: 0,
-        "& .MuiDrawer-paper": {
+        "& .MuiDrawer-paper": (theme: any) => ({
           width: drawerWidth,
           boxSizing: "border-box",
           // start the drawer BELOW the TopBar so TopBar can span the full width
-          top: "64px",
-          zIndex: (theme: any) => theme.zIndex.drawer,
-          backgroundColor: "#1e1e2f",
-          color: "#fff",
-        },
+          top: "0",
+          zIndex: theme.zIndex.drawer,
+          backgroundColor: theme.palette.background.paper,
+          color: theme.palette.text.primary,
+          borderRight: `1px solid ${theme.palette.divider}`, // outlined look
+        }),
       }}
     >
       {/* keep Toolbar if you want consistent spacing */}
@@ -45,32 +47,56 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       {/* Sidebar content */}
       <Box sx={{ overflowY: "auto" }}>
         <List>
-          <ListItem  onClick={() => onNavigate?.("Home")}>
-            <ListItemIcon>
-              <HomeIcon sx={{ color: "#fff" }} />
+          <ListItem onClick={() => onNavigate?.("Home")}>
+            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+              <HomeIcon />
             </ListItemIcon>
-            <ListItemText primary="Home" />
+            <ListItemText
+              primary={
+                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                  Home
+                </Typography>
+              }
+            />
           </ListItem>
 
-          <ListItem  onClick={() => onNavigate?.("Dashboard")}>
-            <ListItemIcon>
-              <DashboardIcon sx={{ color: "#fff" }} />
+          <ListItem onClick={() => onNavigate?.("Dashboard")}>
+            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+              <DashboardIcon />
             </ListItemIcon>
-            <ListItemText primary="Dashboard" />
+            <ListItemText
+              primary={
+                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                  Dashboard
+                </Typography>
+              }
+            />
           </ListItem>
 
-          <ListItem  onClick={() => onNavigate?.("Users")}>
-            <ListItemIcon>
-              <PeopleIcon sx={{ color: "#fff" }} />
+          <ListItem onClick={() => onNavigate?.("Users")}>
+            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+              <PeopleIcon />
             </ListItemIcon>
-            <ListItemText primary="Users" />
+            <ListItemText
+              primary={
+                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                  Users
+                </Typography>
+              }
+            />
           </ListItem>
 
-          <ListItem  onClick={() => onNavigate?.("Settings")}>
-            <ListItemIcon>
-              <SettingsIcon sx={{ color: "#fff" }} />
+          <ListItem onClick={() => onNavigate?.("Settings")}>
+            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+              <SettingsIcon />
             </ListItemIcon>
-            <ListItemText primary="Settings" />
+            <ListItemText
+              primary={
+                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                  Settings
+                </Typography>
+              }
+            />
           </ListItem>
         </List>
       </Box>

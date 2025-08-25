@@ -71,7 +71,18 @@ const Login = () => {
   }, [isError, errorMessage]);
 
   return (
-    <>
+    // make this container cover the full viewport so centering works even if parent layout adds offsets
+    <Box
+      sx={{
+        position: 'fixed',     // cover entire viewport
+        inset: 0,              // top:0; right:0; bottom:0; left:0
+        display: 'flex',
+        alignItems: 'center',  // vertical center
+        justifyContent: 'center', // horizontal center
+        p: 2,
+        zIndex: 1300,          // above most app elements (optional)
+      }}
+    >
       <Helmet>
         <title>Login</title>
         <meta name="description" content="Login to your FlowenceInvoices account" />
@@ -80,14 +91,15 @@ const Login = () => {
       <Card
         sx={{
           position: "relative",
+          width: '100%',
           maxWidth: 400,
           minWidth: 300,
-          borderRadius: 5,
-          margin: "auto",
-          fontSize: "12px",
-          marginTop: "10%",
+          borderRadius: 7,
+          padding: 3,
+          // removed margin & marginTop so flexbox centers it
+          margin: 0,
           boxShadow:
-            "0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19)",
+            "0 4px 8px rgba(0,0,0,0.12), 0 6px 20px rgba(0,0,0,0.08)",
         }}
       >
         <CardActions
@@ -187,7 +199,7 @@ const Login = () => {
           </CardActions>
         </Box>
       </Card>
-    </>
+    </Box>
   );
 };
 

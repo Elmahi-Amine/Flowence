@@ -2,19 +2,12 @@ import { Helmet } from "react-helmet-async";
 import TopBar from "../components/navigation/TopBar";
 import Sidebar from "../components/navigation/Sidebar.tsx";
 import { Box } from "@mui/material";
-import  {type Theme , useTheme} from "@mui/material/styles";
+
 const drawerWidth = 240; // keep in sync with Sidebar
 
-const themedStyles = (theme : Theme) => {
-    return {
-        topbar:{
-            zIndex : theme.zIndex.drawer + 1
-        }
-    };
-}
 
 const Dashboard = () => {
-    const theme = useTheme();
+
   return (
     <>
       <Helmet>

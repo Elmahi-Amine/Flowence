@@ -17,13 +17,19 @@ export default function DarkModeToggle() {
 
   return (
     <IconButton 
-    disableRipple // disables the click ripple effect
-    sx={{ 
-      "&:focus": { outline: "none" }, // removes focus outline
-    }}
-    size='small' 
-    onClick={toggleDarkMode}>
-      {isDarkMode ? <LightModeIcon /> : <DarkModeIcon />}
+      disableRipple // disables the click ripple effect
+      sx={(theme: any) => ({ 
+        "&:focus": { outline: "none" }, // removes focus outline
+        // primary blue on light mode, normal text color on dark
+        color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary,
+      })}
+      size='small' 
+      onClick={toggleDarkMode}
+    >
+      {isDarkMode 
+        ? <LightModeIcon sx={{ color: 'inherit' }} /> 
+        : <DarkModeIcon sx={{ color: 'inherit' }} />
+      }
     </IconButton>
   );
 }
