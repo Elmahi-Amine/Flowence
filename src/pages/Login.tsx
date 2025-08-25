@@ -11,7 +11,7 @@ import { CardActions, CardMedia } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
-import Box from "@mui/material/Box"; // <-- add this
+import Box from "@mui/material/Box"; // 
 // icons
 import LoginIcon from "@mui/icons-material/Login";
 // app

@@ -9,6 +9,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HelmetProvider>
       <AppThemeProvider>
+        
         <App />
       </AppThemeProvider>
     </HelmetProvider>

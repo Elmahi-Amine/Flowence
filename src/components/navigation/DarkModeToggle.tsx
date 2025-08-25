@@ -16,7 +16,13 @@ export default function DarkModeToggle() {
   const { isDarkMode, toggleDarkMode } = darkModeContext;
 
   return (
-    <IconButton size='small' onClick={toggleDarkMode}>
+    <IconButton 
+    disableRipple // disables the click ripple effect
+    sx={{ 
+      "&:focus": { outline: "none" }, // removes focus outline
+    }}
+    size='small' 
+    onClick={toggleDarkMode}>
       {isDarkMode ? <LightModeIcon /> : <DarkModeIcon />}
     </IconButton>
   );
