@@ -107,6 +107,13 @@ const InvoiceEditor: React.FC = () => {
   const zSelected = 5;
   const zSelectionRect = 2;
 
+  // Avoid findDOMNode warning in StrictMode: provide a nodeRef to react-draggable
+  const nodeRefs = useRef<Record<string, React.RefObject<HTMLDivElement>>>({});
+  const getNodeRef = (id: string) => {
+    if (!nodeRefs.current[id]) nodeRefs.current[id] = React.createRef<HTMLDivElement>();
+    return nodeRefs.current[id];
+  };
+
   const handleDragStart = (id: string) => {
     const isSelected = selectedElements.includes(id);
     const toStart = isSelected ? selectedElements : [id];
@@ -346,6 +353,7 @@ const InvoiceEditor: React.FC = () => {
             return (
               <Draggable
                 key={el.id}
+                nodeRef={getNodeRef(el.id)}
                 position={{ x: el.x, y: el.y }}
                 onStart={onDraggableStart(el.id)}
                 onDrag={onDraggableDrag(el.id)}
@@ -353,21 +361,22 @@ const InvoiceEditor: React.FC = () => {
                 disabled={!!el.locked}
               >
                 <div
+                  ref={getNodeRef(el.id)}
                   data-invoice-element
-                  onMouseEnter={() => setHoveredElement(el.id)}
-                  onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
-                  onClick={(e) => handleElementSelect(el.id, e)}
-                  onContextMenu={(e) => handleContextMenu(e, el.id)}
-                  onDoubleClick={() => handleDoubleClick(el)}
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    transform: `translate(0px, 0px)`,
-                    zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
-                    width: tableWidth
-                  }}
-                >
+                   onMouseEnter={() => setHoveredElement(el.id)}
+                   onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
+                   onClick={(e) => handleElementSelect(el.id, e)}
+                   onContextMenu={(e) => handleContextMenu(e, el.id)}
+                   onDoubleClick={() => handleDoubleClick(el)}
+                   style={{
+                     position: "absolute",
+                     left: 0,
+                     top: 0,
+                     transform: `translate(0px, 0px)`,
+                     zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
+                     width: tableWidth
+                   }}
+                 >
                   <div style={{
                     border: el.locked ? '2px solid #003e79' : (selectedElements.includes(el.id) ? '2px solid #2196f3' : '1px dashed transparent'),
                     padding: 6,
@@ -453,8 +462,13 @@ const InvoiceEditor: React.FC = () => {
               onDrag={onDraggableDrag(el.id)}
               onStop={onDraggableStop(el.id)}
               disabled={!!el.locked}
+              nodeRef={getNodeRef(el.id)}
             >
-              <div data-invoice-element style={{ position: "absolute", left: 0, top: 0, transform: `translate(0px, 0px)`, zIndex: selectedElements.includes(el.id) ? zSelected : zDefault }}>
+              <div
+                ref={getNodeRef(el.id)}
+                data-invoice-element
+                style={{ position: "absolute", left: 0, top: 0, transform: `translate(0px, 0px)`, zIndex: selectedElements.includes(el.id) ? zSelected : zDefault }}
+              >
                 <div
                   contentEditable
                   suppressContentEditableWarning
