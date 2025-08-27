@@ -15,14 +15,12 @@ import HomeIcon from "@mui/icons-material/Home";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
+import { useNavigate } from "react-router-dom";
 
 const drawerWidth = 240;
 
-interface SidebarProps {
-  onNavigate?: (page: string) => void; // Optional callback if you want to handle clicks
-}
-
-const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
+const Sidebar: React.FC = () => {
+  const navigate = useNavigate();
   return (
     <Drawer
       variant="permanent"
@@ -47,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       {/* Sidebar content */}
       <Box sx={{ overflowY: "auto" }}>
         <List>
-          <ListItem onClick={() => onNavigate?.("Home")}>
+          <ListItem onClick={() => navigate("/dashboard")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <HomeIcon />
             </ListItemIcon>
@@ -60,20 +58,20 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
             />
           </ListItem>
 
-          <ListItem onClick={() => onNavigate?.("Dashboard")}>
+          <ListItem onClick={() => navigate("/invoice-editor")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <DashboardIcon />
             </ListItemIcon>
             <ListItemText
               primary={
                 <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Dashboard
+                  Invoice Editor
                 </Typography>
               }
             />
           </ListItem>
 
-          <ListItem onClick={() => onNavigate?.("Users")}>
+          <ListItem onClick={() => navigate("*")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <PeopleIcon />
             </ListItemIcon>
@@ -86,7 +84,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
             />
           </ListItem>
 
-          <ListItem onClick={() => onNavigate?.("Settings")}>
+          <ListItem onClick={() => navigate("*")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <SettingsIcon />
             </ListItemIcon>

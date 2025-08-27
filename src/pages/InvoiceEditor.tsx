@@ -118,6 +118,22 @@ const tableStyles: Record<string, {
 
 const SIDEBAR_WIDTH = 200;
 
+// --- Resize helpers ---
+type ResizeDir = 'e' | 's' | 'se';
+type ResizeState = {
+  id: string;
+  dir: ResizeDir;
+  startX: number;
+  startY: number;
+  startWidth: number;
+  startHeight: number;
+} | null;
+
+const MIN_TABLE_WIDTH = 300;
+const HEADER_HEIGHT = 56;   // approx MUI table head height
+const ROW_HEIGHT = 40;      // approx row height
+const CONTROLS_HEIGHT = 40; // "Add Product" row
+
 const InvoiceEditor: React.FC = () => {
   const [elements, setElements] = useState<InvoiceElement[]>(initialElements);
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -145,6 +161,12 @@ const InvoiceEditor: React.FC = () => {
 
   const [hoveredElement, setHoveredElement] = useState<string | null>(null);
 
+  // table dimensions
+  const [tableDimensions, setTableDimensions] = useState<Record<string, { width: number; height: number }>>({
+    productsTable: { width: 680, height: Math.max(80, HEADER_HEIGHT + initialProducts.length * ROW_HEIGHT + CONTROLS_HEIGHT) }
+  });
+  const [resizing, setResizing] = useState<ResizeState>(null);
+
   // z-index values lowered so app topbar (Layout) stays above canvas elements
   const zDefault = 1;
   const zSelected = 5;
@@ -159,7 +181,6 @@ const InvoiceEditor: React.FC = () => {
 
   // Responsive: collapse sidebar if viewport not wide enough to comfortably show canvas + sidebar
   const theme = useTheme();
-  // threshold: minimal viewport width to keep sidebar open (canvas width 794 + SIDEBAR + margin)
   const isNarrow = useMediaQuery(`(max-width:${794 + SIDEBAR_WIDTH + 120}px)`);
   useEffect(() => {
     if (isNarrow) setSidebarOpen(false);
@@ -202,7 +223,7 @@ const InvoiceEditor: React.FC = () => {
     groupDragAccumRef.current = { dx: 0, dy: 0 };
   };
 
-  const onDraggableStart = (id: string) => (e: any) => handleDragStart(id);
+  const onDraggableStart = (id: string) => (_e: any) => handleDragStart(id);
   const onDraggableDrag = (id: string) => (e: any, data: any) => handleDrag(e, data);
   const onDraggableStop = (id: string) => (_e: any, _data: any) => handleDragStop();
 
@@ -312,9 +333,10 @@ const InvoiceEditor: React.FC = () => {
     const rect = selectionRect;
     const selected: string[] = [];
     elements.forEach(el => {
-      const elW = el.id === 'productsTable' ? 680 : 140;
-      const elH = el.id === 'productsTable' ? Math.max(80, products.length * 40 + 56) : 24;
-      const elRect = { x: el.x, y: el.y, w: elW, h: elH };
+      const dim = el.id === 'productsTable'
+        ? tableDimensions.productsTable || { width: 680, height: Math.max(80, HEADER_HEIGHT + products.length * ROW_HEIGHT + CONTROLS_HEIGHT) }
+        : { width: 140, height: 24 };
+      const elRect = { x: el.x, y: el.y, w: dim.width, h: dim.height };
       const intersects = !(elRect.x > rect.x + rect.w || elRect.x + elRect.w < rect.x || elRect.y > rect.y + rect.h || elRect.y + elRect.h < rect.y);
       if (intersects) selected.push(el.id);
     });
@@ -341,7 +363,6 @@ const InvoiceEditor: React.FC = () => {
       newSelection = [elementId];
       setSelectedElements(newSelection);
     }
-    // open menu after selection change (no need for timeout)
     setContextMenu({ x: event.clientX, y: event.clientY, elementId });
   };
 
@@ -362,11 +383,56 @@ const InvoiceEditor: React.FC = () => {
   // helper to build MUI sx for cells/headers based on selected style
   const activeStyle = tableStyles[selectedTableStyle] || tableStyles.purpleWhite;
 
+  // --- Resizing logic ---
+  const startResize = (e: React.MouseEvent, id: string, dir: ResizeDir) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const size = tableDimensions[id] || { width: 680, height: Math.max(80, HEADER_HEIGHT + products.length * ROW_HEIGHT + CONTROLS_HEIGHT) };
+    setResizing({
+      id,
+      dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      startWidth: size.width,
+      startHeight: size.height
+    });
+    // ensure this table is selected
+    setSelectedElements(prev => prev.includes(id) ? prev : [id]);
+  };
+
+  const onWindowMouseMove = (e: MouseEvent) => {
+    if (!resizing) return;
+    const dx = e.clientX - resizing.startX;
+    const dy = e.clientY - resizing.startY;
+    setTableDimensions(prev => {
+      const current = prev[resizing.id] || { width: 680, height: Math.max(80, HEADER_HEIGHT + products.length * ROW_HEIGHT + CONTROLS_HEIGHT) };
+      let newWidth = current.width;
+      let newHeight = current.height;
+      if (resizing.dir === 'e' || resizing.dir === 'se') newWidth = Math.max(MIN_TABLE_WIDTH, resizing.startWidth + dx);
+      if (resizing.dir === 's' || resizing.dir === 'se') {
+        const minH = Math.max(80, HEADER_HEIGHT + products.length * ROW_HEIGHT + CONTROLS_HEIGHT);
+        newHeight = Math.max(minH, resizing.startHeight + dy);
+      }
+      return { ...prev, [resizing.id]: { width: newWidth, height: newHeight } };
+    });
+  };
+
+  const onWindowMouseUp = () => setResizing(null);
+
+  useEffect(() => {
+    window.addEventListener("mousemove", onWindowMouseMove);
+    window.addEventListener("mouseup", onWindowMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", onWindowMouseMove);
+      window.removeEventListener("mouseup", onWindowMouseUp);
+    };
+  }, [resizing, products.length]); // products.length affects min height
+
   return (
     <Layout title="Invoice Editor" description="Edit your invoices">
       {/* Top-level flex: canvas (fixed size) + right sidebar */}
       <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start", paddingTop: 2 }}>
-        {/* Canvas (kept almost identical to your original Box) */}
+        {/* Canvas */}
         <Box
           ref={containerRef}
           onMouseDown={onContainerMouseDown}
@@ -405,9 +471,9 @@ const InvoiceEditor: React.FC = () => {
           )}
 
           {elements.map(el => {
-            // render table element inline so it can be selected/locked/moved
+            // products table element (draggable container with resize handles)
             if (el.id === 'productsTable') {
-              const tableWidth = 680;
+              const size = tableDimensions[el.id] || { width: 680, height: Math.max(80, HEADER_HEIGHT + products.length * ROW_HEIGHT + CONTROLS_HEIGHT) };
               return (
                 <Draggable
                   key={el.id}
@@ -416,7 +482,7 @@ const InvoiceEditor: React.FC = () => {
                   onStart={onDraggableStart(el.id)}
                   onDrag={onDraggableDrag(el.id)}
                   onStop={onDraggableStop(el.id)}
-                  disabled={!!el.locked}
+                  disabled={!!el.locked || (resizing?.id === el.id)}
                 >
                   <div
                     ref={getNodeRef(el.id)}
@@ -432,79 +498,124 @@ const InvoiceEditor: React.FC = () => {
                       top: 0,
                       transform: `translate(0px, 0px)`,
                       zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
-                      width: tableWidth
+                      width: size.width
                     }}
                   >
                     <div style={{
                       border: el.locked ? '2px solid #003e79' : (selectedElements.includes(el.id) ? '2px solid #2196f3' : '1px dashed transparent'),
                       padding: 6,
                       background: activeStyle.container?.backgroundColor || 'white',
-                      display: 'inline-block'
+                      display: 'inline-block',
+                      width: size.width,
+                      height: size.height,
+                      position: 'relative'
                     }}>
-                      <div style={{ position: 'relative' }}>
-                        <div style={{
-                          position: 'absolute',
-                          right: -40,
-                          top: 2,
-                          display: hoveredElement === el.id ? 'block' : 'none',
-                        }}>
-                          <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }} aria-label={el.locked ? 'unlock table' : 'lock table'}>
-                            {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
-                          </IconButton>
-                        </div>
+                      {/* lock/unlock button */}
+                      <div style={{
+                        position: 'absolute',
+                        right: -40,
+                        top: 2,
+                        display: hoveredElement === el.id ? 'block' : 'none',
+                      }}>
+                        <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }} aria-label={el.locked ? 'unlock table' : 'lock table'}>
+                          {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
+                        </IconButton>
+                      </div>
 
-                        <TableContainer sx={{ ...activeStyle.container }}>
-                          <Table size="small" sx={{ borderCollapse: 'separate' }}>
-                            <TableHead>
-                              <TableRow>
-                                <TableCell sx={{ ...activeStyle.header }}>Description</TableCell>
-                                <TableCell sx={{ ...activeStyle.header }}>Quantity</TableCell>
-                                <TableCell sx={{ ...activeStyle.header }}>Unit</TableCell>
-                                <TableCell sx={{ ...activeStyle.header }}>Price</TableCell>
-                                <TableCell sx={{ ...activeStyle.header }}>Total</TableCell>
-                                <TableCell sx={{ ...activeStyle.header }}>Actions</TableCell>
-                              </TableRow>
-                            </TableHead>
-                            <TableBody>
-                              {products.map(product => (
-                                <TableRow key={product.id}>
-                                  <TableCell sx={{ ...activeStyle.cell }}>
-                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "description", e.currentTarget.textContent || "")}>
-                                      {product.description}
-                                    </div>
-                                  </TableCell>
-                                  <TableCell sx={{ ...activeStyle.cell }}>
-                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "quantity", Number(e.currentTarget.textContent))}>
-                                      {product.quantity}
-                                    </div>
-                                  </TableCell>
-                                  <TableCell sx={{ ...activeStyle.cell }}>
-                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "unit", e.currentTarget.textContent || "")}>
-                                      {product.unit}
-                                    </div>
-                                  </TableCell>
-                                  <TableCell sx={{ ...activeStyle.cell }}>
-                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "price", Number(e.currentTarget.textContent))}>
-                                      {product.price}
-                                    </div>
-                                  </TableCell>
-                                  <TableCell sx={{ ...activeStyle.cell }}>${(product.quantity * product.price).toFixed(2)}</TableCell>
-                                  <TableCell sx={{ ...activeStyle.cell }}>
-                                    <IconButton size="small" onClick={() => deleteProduct(product.id)}>
-                                      <DeleteIcon />
-                                    </IconButton>
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                              <TableRow>
-                                <TableCell colSpan={6}>
-                                  <Button startIcon={<AddIcon />} onClick={addProduct}>Add Product</Button>
+                      <TableContainer sx={{ ...activeStyle.container, height: "100%" }}>
+                        <Table size="small" sx={{ borderCollapse: 'separate' }}>
+                          <TableHead>
+                            <TableRow>
+                              <TableCell sx={{ ...activeStyle.header }}>Description</TableCell>
+                              <TableCell sx={{ ...activeStyle.header }}>Quantity</TableCell>
+                              <TableCell sx={{ ...activeStyle.header }}>Unit</TableCell>
+                              <TableCell sx={{ ...activeStyle.header }}>Price</TableCell>
+                              <TableCell sx={{ ...activeStyle.header }}>Total</TableCell>
+                              <TableCell sx={{ ...activeStyle.header }}>Actions</TableCell>
+                            </TableRow>
+                          </TableHead>
+                          <TableBody>
+                            {products.map(product => (
+                              <TableRow key={product.id}>
+                                <TableCell sx={{ ...activeStyle.cell }}>
+                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "description", e.currentTarget.textContent || "")}>
+                                    {product.description}
+                                  </div>
+                                </TableCell>
+                                <TableCell sx={{ ...activeStyle.cell }}>
+                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "quantity", Number(e.currentTarget.textContent))}>
+                                    {product.quantity}
+                                  </div>
+                                </TableCell>
+                                <TableCell sx={{ ...activeStyle.cell }}>
+                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "unit", e.currentTarget.textContent || "")}>
+                                    {product.unit}
+                                  </div>
+                                </TableCell>
+                                <TableCell sx={{ ...activeStyle.cell }}>
+                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "price", Number(e.currentTarget.textContent))}>
+                                    {product.price}
+                                  </div>
+                                </TableCell>
+                                <TableCell sx={{ ...activeStyle.cell }}>${(product.quantity * product.price).toFixed(2)}</TableCell>
+                                <TableCell sx={{ ...activeStyle.cell }}>
+                                  <IconButton size="small" onClick={() => deleteProduct(product.id)}>
+                                    <DeleteIcon />
+                                  </IconButton>
                                 </TableCell>
                               </TableRow>
-                            </TableBody>
-                          </Table>
-                        </TableContainer>
-                      </div>
+                            ))}
+                            <TableRow>
+                              <TableCell colSpan={6}>
+                                <Button startIcon={<AddIcon />} onClick={addProduct}>Add Product</Button>
+                              </TableCell>
+                            </TableRow>
+                          </TableBody>
+                        </Table>
+                      </TableContainer>
+
+                      {/* Resize handles */}
+                      {/* Right edge (E) */}
+                      <div
+                        onMouseDown={(e) => startResize(e, el.id, 'e')}
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          bottom: 6,
+                          right: 0,
+                          width: 6,
+                          cursor: "ew-resize",
+                          background: "transparent"
+                        }}
+                      />
+                      {/* Bottom edge (S) */}
+                      <div
+                        onMouseDown={(e) => startResize(e, el.id, 's')}
+                        style={{
+                          position: "absolute",
+                          left: 6,
+                          right: 6,
+                          bottom: 0,
+                          height: 6,
+                          cursor: "ns-resize",
+                          background: "transparent"
+                        }}
+                      />
+                      {/* Bottom-right corner (SE) */}
+                      <div
+                        onMouseDown={(e) => startResize(e, el.id, 'se')}
+                        style={{
+                          position: "absolute",
+                          bottom: 0,
+                          right: 0,
+                          width: 16,
+                          height: 16,
+                          cursor: "nwse-resize",
+                          background: "#2196f3",
+                          borderRadius: 2
+                        }}
+                        title="Resize"
+                      />
                     </div>
                   </div>
                 </Draggable>
@@ -662,7 +773,6 @@ const InvoiceEditor: React.FC = () => {
 
               <Box sx={{ mt: 2 }}>
                 <Button fullWidth variant="outlined" onClick={() => {
-                  // example: reset to default style
                   setSelectedTableStyle("purpleWhite");
                 }}>Reset Style</Button>
               </Box>
