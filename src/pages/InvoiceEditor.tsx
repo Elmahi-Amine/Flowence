@@ -637,12 +637,22 @@ const InvoiceEditor: React.FC = () => {
                       position: "relative",
                       cursor: el.locked ? "default" : "move",
                       padding: "4px 6px",
-                      border: el.locked ? "2px solid #003e79" : (selectedElements.includes(el.id) ? "2px solid #2196f3" : "1px dashed transparent"),
+                      border: el.locked
+                        ? "2px solid #003e79"
+                        : (selectedElements.includes(el.id)
+                            ? "2px solid #2196f3"
+                            : "1px dashed transparent"),
                       fontSize: "14px",
                       minWidth: "50px",
                       userSelect: "text",
                       backgroundColor: "transparent",
-                      display: "inline-block"
+                      display: "inline-block",
+
+                      /*  Apply selected styles here */
+                      fontWeight: el.style?.bold ? "bold" : "normal",
+                      fontStyle: el.style?.italic ? "italic" : "normal",
+                      textDecoration: el.style?.underline ? "underline" : "none",
+                      color: el.style?.color || "#000000",
                     }}
                   >
                     {el.text}
