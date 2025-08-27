@@ -2,8 +2,13 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Dialog, DialogTitle, DialogContent, TextField, Button,
-  Menu, MenuItem, IconButton
+  Menu, MenuItem, IconButton,
+  List, ListItem, ListItemButton, ListItemText, Card, CardContent, Fab, Collapse
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { ChevronLeft, ChevronRight } from "@mui/icons-material";
+
 import Draggable from "react-draggable";
 import Layout from "../components/layout/Layout";
 import AddIcon from '@mui/icons-material/Add';
@@ -78,6 +83,41 @@ const initialProducts: Product[] = [
   { id: "1", description: "Product 1", quantity: 1, unit: "pcs", price: 100 },
 ];
 
+// --- Styles available for the table (titles now, images later) ---
+const tableStyles: Record<string, {
+  header?: React.CSSProperties;
+  cell?: React.CSSProperties;
+  container?: React.CSSProperties;
+  displayName: string;
+}> = {
+  purpleWhite: {
+    displayName: "Purple - White",
+    container: { backgroundColor: "#fff" },
+    header: { backgroundColor: "#8e24aa", color: "#fff", fontWeight: 600 },
+    cell: { backgroundColor: "#f8f0fb", color: "#4a148c" },
+  },
+  darkBlue: {
+    displayName: "Dark Blue",
+    container: { backgroundColor: "#fff" },
+    header: { backgroundColor: "#0d47a1", color: "#fff", fontWeight: 600 },
+    cell: { backgroundColor: "#e3f2fd", color: "#0d47a1" },
+  },
+  minimalGray: {
+    displayName: "Minimal Gray",
+    container: { backgroundColor: "#fff" },
+    header: { backgroundColor: "#f5f5f5", color: "#333", fontWeight: 600, borderBottom: "1px solid #e0e0e0" },
+    cell: { backgroundColor: "#fff", color: "#333" },
+  },
+  greenLight: {
+    displayName: "Green - Light",
+    container: { backgroundColor: "#fff" },
+    header: { backgroundColor: "#388e3c", color: "#fff", fontWeight: 600 },
+    cell: { backgroundColor: "#e8f5e9", color: "#1b5e20" },
+  },
+};
+
+const SIDEBAR_WIDTH = 200;
+
 const InvoiceEditor: React.FC = () => {
   const [elements, setElements] = useState<InvoiceElement[]>(initialElements);
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -90,6 +130,9 @@ const InvoiceEditor: React.FC = () => {
   const [dateTime, setDateTime] = useState({ date: dayjs(), time: dayjs() });
   const [isShiftPressed, setIsShiftPressed] = useState(false);
   const [isCtrlPressed, setIsCtrlPressed] = useState(false);
+  // Sidebar states
+  const [selectedTableStyle, setSelectedTableStyle] = useState<string>("purpleWhite");
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
   // marquee selection state
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -113,6 +156,15 @@ const InvoiceEditor: React.FC = () => {
     if (!nodeRefs.current[id]) nodeRefs.current[id] = React.createRef<HTMLDivElement>();
     return nodeRefs.current[id];
   };
+
+  // Responsive: collapse sidebar if viewport not wide enough to comfortably show canvas + sidebar
+  const theme = useTheme();
+  // threshold: minimal viewport width to keep sidebar open (canvas width 794 + SIDEBAR + margin)
+  const isNarrow = useMediaQuery(`(max-width:${794 + SIDEBAR_WIDTH + 120}px)`);
+  useEffect(() => {
+    if (isNarrow) setSidebarOpen(false);
+    else setSidebarOpen(true);
+  }, [isNarrow]);
 
   const handleDragStart = (id: string) => {
     const isSelected = selectedElements.includes(id);
@@ -307,267 +359,334 @@ const InvoiceEditor: React.FC = () => {
     setContextMenu(null);
   };
 
+  // helper to build MUI sx for cells/headers based on selected style
+  const activeStyle = tableStyles[selectedTableStyle] || tableStyles.purpleWhite;
+
   return (
     <Layout title="Invoice Editor" description="Edit your invoices">
-      <Box
-        ref={containerRef}
-        onMouseDown={onContainerMouseDown}
-        onMouseMove={onContainerMouseMove}
-        onMouseUp={onContainerMouseUp}
-        onContextMenu={(e) => {
-          const target = e.target as HTMLElement;
-          if (!target.closest('[data-invoice-element]')) e.preventDefault();
-        }}
-        sx={{
-          width: "794px",
-          height: "1123px",
-          backgroundColor: "white",
-          boxShadow: 3,
-          position: "relative",
-          overflow: "hidden",
-          margin: "auto",
-          userSelect: selectionRect.active ? "none" : "text"
-        }}
-      >
-        {/* selection rectangle */}
-        {selectionRect.active && (
-          <div
-            style={{
-              position: 'absolute',
-              left: selectionRect.x,
-              top: selectionRect.y,
-              width: selectionRect.w,
-              height: selectionRect.h,
-              backgroundColor: 'rgba(33,150,243,0.12)',
-              border: '1px solid rgba(33,150,243,0.7)',
-              pointerEvents: 'none',
-              zIndex: zSelectionRect
-            }}
-          />
-        )}
+      {/* Top-level flex: canvas (fixed size) + right sidebar */}
+      <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start", paddingTop: 2 }}>
+        {/* Canvas (kept almost identical to your original Box) */}
+        <Box
+          ref={containerRef}
+          onMouseDown={onContainerMouseDown}
+          onMouseMove={onContainerMouseMove}
+          onMouseUp={onContainerMouseUp}
+          onContextMenu={(e) => {
+            const target = e.target as HTMLElement;
+            if (!target.closest('[data-invoice-element]')) e.preventDefault();
+          }}
+          sx={{
+            width: "794px",
+            height: "1123px",
+            backgroundColor: "white",
+            boxShadow: 3,
+            position: "relative",
+            overflow: "hidden",
+            margin: "auto",
+            userSelect: selectionRect.active ? "none" : "text"
+          }}
+        >
+          {/* selection rectangle */}
+          {selectionRect.active && (
+            <div
+              style={{
+                position: 'absolute',
+                left: selectionRect.x,
+                top: selectionRect.y,
+                width: selectionRect.w,
+                height: selectionRect.h,
+                backgroundColor: 'rgba(33,150,243,0.12)',
+                border: '1px solid rgba(33,150,243,0.7)',
+                pointerEvents: 'none',
+                zIndex: zSelectionRect
+              }}
+            />
+          )}
 
-        {elements.map(el => {
-          // render table element inline so it can be selected/locked/moved
-          if (el.id === 'productsTable') {
-            const tableWidth = 680;
+          {elements.map(el => {
+            // render table element inline so it can be selected/locked/moved
+            if (el.id === 'productsTable') {
+              const tableWidth = 680;
+              return (
+                <Draggable
+                  key={el.id}
+                  nodeRef={getNodeRef(el.id)}
+                  position={{ x: el.x, y: el.y }}
+                  onStart={onDraggableStart(el.id)}
+                  onDrag={onDraggableDrag(el.id)}
+                  onStop={onDraggableStop(el.id)}
+                  disabled={!!el.locked}
+                >
+                  <div
+                    ref={getNodeRef(el.id)}
+                    data-invoice-element
+                    onMouseEnter={() => setHoveredElement(el.id)}
+                    onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
+                    onClick={(e) => handleElementSelect(el.id, e)}
+                    onContextMenu={(e) => handleContextMenu(e, el.id)}
+                    onDoubleClick={() => handleDoubleClick(el)}
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      top: 0,
+                      transform: `translate(0px, 0px)`,
+                      zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
+                      width: tableWidth
+                    }}
+                  >
+                    <div style={{
+                      border: el.locked ? '2px solid #003e79' : (selectedElements.includes(el.id) ? '2px solid #2196f3' : '1px dashed transparent'),
+                      padding: 6,
+                      background: activeStyle.container?.backgroundColor || 'white',
+                      display: 'inline-block'
+                    }}>
+                      <div style={{ position: 'relative' }}>
+                        <div style={{
+                          position: 'absolute',
+                          right: -40,
+                          top: 2,
+                          display: hoveredElement === el.id ? 'block' : 'none',
+                        }}>
+                          <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }} aria-label={el.locked ? 'unlock table' : 'lock table'}>
+                            {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
+                          </IconButton>
+                        </div>
+
+                        <TableContainer sx={{ ...activeStyle.container }}>
+                          <Table size="small" sx={{ borderCollapse: 'separate' }}>
+                            <TableHead>
+                              <TableRow>
+                                <TableCell sx={{ ...activeStyle.header }}>Description</TableCell>
+                                <TableCell sx={{ ...activeStyle.header }}>Quantity</TableCell>
+                                <TableCell sx={{ ...activeStyle.header }}>Unit</TableCell>
+                                <TableCell sx={{ ...activeStyle.header }}>Price</TableCell>
+                                <TableCell sx={{ ...activeStyle.header }}>Total</TableCell>
+                                <TableCell sx={{ ...activeStyle.header }}>Actions</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {products.map(product => (
+                                <TableRow key={product.id}>
+                                  <TableCell sx={{ ...activeStyle.cell }}>
+                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "description", e.currentTarget.textContent || "")}>
+                                      {product.description}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell sx={{ ...activeStyle.cell }}>
+                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "quantity", Number(e.currentTarget.textContent))}>
+                                      {product.quantity}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell sx={{ ...activeStyle.cell }}>
+                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "unit", e.currentTarget.textContent || "")}>
+                                      {product.unit}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell sx={{ ...activeStyle.cell }}>
+                                    <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "price", Number(e.currentTarget.textContent))}>
+                                      {product.price}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell sx={{ ...activeStyle.cell }}>${(product.quantity * product.price).toFixed(2)}</TableCell>
+                                  <TableCell sx={{ ...activeStyle.cell }}>
+                                    <IconButton size="small" onClick={() => deleteProduct(product.id)}>
+                                      <DeleteIcon />
+                                    </IconButton>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                              <TableRow>
+                                <TableCell colSpan={6}>
+                                  <Button startIcon={<AddIcon />} onClick={addProduct}>Add Product</Button>
+                                </TableCell>
+                              </TableRow>
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+                      </div>
+                    </div>
+                  </div>
+                </Draggable>
+              );
+            }
+
+            // normal text elements
             return (
               <Draggable
                 key={el.id}
-                nodeRef={getNodeRef(el.id)}
                 position={{ x: el.x, y: el.y }}
                 onStart={onDraggableStart(el.id)}
                 onDrag={onDraggableDrag(el.id)}
                 onStop={onDraggableStop(el.id)}
                 disabled={!!el.locked}
+                nodeRef={getNodeRef(el.id)}
               >
                 <div
                   ref={getNodeRef(el.id)}
                   data-invoice-element
-                   onMouseEnter={() => setHoveredElement(el.id)}
-                   onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
-                   onClick={(e) => handleElementSelect(el.id, e)}
-                   onContextMenu={(e) => handleContextMenu(e, el.id)}
-                   onDoubleClick={() => handleDoubleClick(el)}
-                   style={{
-                     position: "absolute",
-                     left: 0,
-                     top: 0,
-                     transform: `translate(0px, 0px)`,
-                     zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
-                     width: tableWidth
-                   }}
-                 >
-                  <div style={{
-                    border: el.locked ? '2px solid #003e79' : (selectedElements.includes(el.id) ? '2px solid #2196f3' : '1px dashed transparent'),
-                    padding: 6,
-                    background: 'white',
-                    display: 'inline-block'
-                  }}>
-                    <div style={{ position: 'relative' }}>
-                      <div style={{
-                        position: 'absolute',
-                        right: -40,
-                        top: 2,
-                        display: hoveredElement === el.id ? 'block' : 'none',
-                      }}>
-                        <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }} aria-label={el.locked ? 'unlock table' : 'lock table'}>
-                          {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
-                        </IconButton>
-                      </div>
-
-                      <TableContainer>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Description</TableCell>
-                              <TableCell>Quantity</TableCell>
-                              <TableCell>Unit</TableCell>
-                              <TableCell>Price</TableCell>
-                              <TableCell>Total</TableCell>
-                              <TableCell>Actions</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {products.map(product => (
-                              <TableRow key={product.id}>
-                                <TableCell>
-                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "description", e.currentTarget.textContent || "")}>
-                                    {product.description}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "quantity", Number(e.currentTarget.textContent))}>
-                                    {product.quantity}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "unit", e.currentTarget.textContent || "")}>
-                                    {product.unit}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div contentEditable suppressContentEditableWarning onBlur={(e) => handleProductChange(product.id, "price", Number(e.currentTarget.textContent))}>
-                                    {product.price}
-                                  </div>
-                                </TableCell>
-                                <TableCell>${(product.quantity * product.price).toFixed(2)}</TableCell>
-                                <TableCell>
-                                  <IconButton size="small" onClick={() => deleteProduct(product.id)}>
-                                    <DeleteIcon />
-                                  </IconButton>
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                            <TableRow>
-                              <TableCell colSpan={6}>
-                                <Button startIcon={<AddIcon />} onClick={addProduct}>Add Product</Button>
-                              </TableCell>
-                            </TableRow>
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
+                  style={{ position: "absolute", left: 0, top: 0, transform: `translate(0px, 0px)`, zIndex: selectedElements.includes(el.id) ? zSelected : zDefault }}
+                >
+                  <div
+                    contentEditable
+                    suppressContentEditableWarning
+                    data-invoice-element
+                    onMouseEnter={() => setHoveredElement(el.id)}
+                    onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
+                    onClick={(e) => handleElementSelect(el.id, e)}
+                    onContextMenu={(e) => handleContextMenu(e, el.id)}
+                    onBlur={(e) => handleTextChange(el.id, e.currentTarget.textContent || "")}
+                    onDoubleClick={() => handleDoubleClick(el)}
+                    style={{
+                      position: "relative",
+                      cursor: el.locked ? "default" : "move",
+                      padding: "4px 6px",
+                      border: el.locked ? "2px solid #003e79" : (selectedElements.includes(el.id) ? "2px solid #2196f3" : "1px dashed transparent"),
+                      fontSize: "14px",
+                      minWidth: "50px",
+                      userSelect: "text",
+                      backgroundColor: "transparent",
+                      display: "inline-block"
+                    }}
+                  >
+                    {el.text}
+                    <div style={{ position: 'absolute', right: -28, top: 2, display: hoveredElement === el.id ? 'block' : 'none' }}>
+                      <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }}>
+                        {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
+                      </IconButton>
                     </div>
                   </div>
                 </div>
               </Draggable>
             );
-          }
+          })}
 
-          // normal text elements
-          return (
-            <Draggable
-              key={el.id}
-              position={{ x: el.x, y: el.y }}
-              onStart={onDraggableStart(el.id)}
-              onDrag={onDraggableDrag(el.id)}
-              onStop={onDraggableStop(el.id)}
-              disabled={!!el.locked}
-              nodeRef={getNodeRef(el.id)}
-            >
-              <div
-                ref={getNodeRef(el.id)}
-                data-invoice-element
-                style={{ position: "absolute", left: 0, top: 0, transform: `translate(0px, 0px)`, zIndex: selectedElements.includes(el.id) ? zSelected : zDefault }}
-              >
-                <div
-                  contentEditable
-                  suppressContentEditableWarning
-                  data-invoice-element
-                  onMouseEnter={() => setHoveredElement(el.id)}
-                  onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
-                  onClick={(e) => handleElementSelect(el.id, e)}
-                  onContextMenu={(e) => handleContextMenu(e, el.id)}
-                  onBlur={(e) => handleTextChange(el.id, e.currentTarget.textContent || "")}
-                  onDoubleClick={() => handleDoubleClick(el)}
-                  style={{
-                    position: "relative",
-                    cursor: el.locked ? "default" : "move",
-                    padding: "4px 6px",
-                    border: el.locked ? "2px solid #003e79" : (selectedElements.includes(el.id) ? "2px solid #2196f3" : "1px dashed transparent"),
-                    fontSize: "14px",
-                    minWidth: "50px",
-                    userSelect: "text",
-                    backgroundColor: "transparent",
-                    display: "inline-block"
-                  }}
-                >
-                  {el.text}
-                  <div style={{ position: 'absolute', right: -28, top: 2, display: hoveredElement === el.id ? 'block' : 'none' }}>
-                    <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }}>
-                      {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
-                    </IconButton>
-                  </div>
-                </div>
-              </div>
-            </Draggable>
-          );
-        })}
-
-        <Dialog open={dialogOpen} onClose={handleCloseDialog}>
-          <DialogTitle>Edit Element</DialogTitle>
-          <DialogContent>
-            <TextField autoFocus margin="dense" label="Text" type="text" fullWidth variant="outlined" value={currentElement?.text || ''} onChange={(e) => setCurrentElement({ ...currentElement!, text: e.target.value })} />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-              <Button onClick={handleCloseDialog} color="primary">Cancel</Button>
-              <Button onClick={handleSaveElement} color="primary" variant="contained">Save</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <Menu open={Boolean(contextMenu)} onClose={() => setContextMenu(null)} anchorReference="anchorPosition" anchorPosition={contextMenu ? { top: contextMenu.y, left: contextMenu.x } : undefined}>
-          <MenuItem onClick={() => handleStyleChange('bold')}><FormatBoldIcon /> Bold</MenuItem>
-          <MenuItem onClick={() => handleStyleChange('italic')}><FormatItalicIcon /> Italic</MenuItem>
-          <MenuItem onClick={() => handleStyleChange('underline')}><FormatUnderlinedIcon /> Underline</MenuItem>
-          <MenuItem onClick={() => { if (!contextMenu) return; setColorPicker({ open: true, elementId: contextMenu.elementId }); setContextMenu(null); }}>Color</MenuItem>
-        </Menu>
-
-        <Dialog open={Boolean(colorPicker)} onClose={() => setColorPicker(null)}>
-          <DialogContent>
-            <SketchPicker color={elements.find(el => el.id === colorPicker?.elementId)?.style?.color || '#000000'} onChange={(color) => {
-              setElements(prev => prev.map(el => el.id === colorPicker?.elementId ? { ...el, style: { ...el.style, color: color.hex } } : el));
-            }} />
-          </DialogContent>
-        </Dialog>
-
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <Dialog open={Boolean(editDialogData)} onClose={() => setEditDialogData(null)} maxWidth="sm" fullWidth>
-            <DialogTitle>
-              {editDialogData?.type === 'company' ? 'Edit Company Information' :
-                editDialogData?.type === 'buyer' ? 'Edit Buyer Information' :
-                  editDialogData?.type === 'date' ? 'Edit Date and Time' : 'Edit Information'}
-            </DialogTitle>
+          <Dialog open={dialogOpen} onClose={handleCloseDialog}>
+            <DialogTitle>Edit Element</DialogTitle>
             <DialogContent>
-              {editDialogData?.type === 'date' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
-                  <DatePicker label="Date" value={dateTime.date} onChange={(newDate) => { if (newDate) setDateTime(prev => ({ ...prev, date: newDate })); }} />
-                  <TimePicker label="Time" value={dateTime.time} onChange={(newTime) => { if (newTime) setDateTime(prev => ({ ...prev, time: newTime })); }} />
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
-                  {Object.entries(editDialogData?.fields || {}).map(([key, value]) => (
-                    <TextField key={key} fullWidth label={key.charAt(0).toUpperCase() + key.slice(1)} value={String(value)} onChange={(e) => setEditDialogData(prev => prev ? { ...prev, fields: { ...prev.fields, [key]: e.target.value } } : null)} />
-                  ))}
-                </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                <Button onClick={() => setEditDialogData(null)} color="inherit">Cancel</Button>
-                <Button onClick={() => {
-                  if (editDialogData?.type === 'date') {
-                    const formatted = `${dateTime.date.format('YYYY-MM-DD')} ${dateTime.time.format('HH:mm')}`;
-                    setElements(prev => prev.map(el => el.id === 'date' ? { ...el, text: `Date: ${formatted}` } : el));
-                  } else if (editDialogData) {
-                    const updates = Object.entries(editDialogData.fields).map(([key, value]) => ({ id: `${editDialogData.type}${key.charAt(0).toUpperCase() + key.slice(1)}`, text: `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}` }));
-                    setElements(prev => prev.map(el => {
-                      const u = updates.find(u => u.id === el.id);
-                      return u ? { ...el, text: u.text } : el;
-                    }));
-                  }
-                  setEditDialogData(null);
-                }} variant="contained" color="primary">Save</Button>
+              <TextField autoFocus margin="dense" label="Text" type="text" fullWidth variant="outlined" value={currentElement?.text || ''} onChange={(e) => setCurrentElement({ ...currentElement!, text: e.target.value })} />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+                <Button onClick={handleCloseDialog} color="primary">Cancel</Button>
+                <Button onClick={handleSaveElement} color="primary" variant="contained">Save</Button>
               </div>
             </DialogContent>
           </Dialog>
-        </LocalizationProvider>
+
+          <Menu open={Boolean(contextMenu)} onClose={() => setContextMenu(null)} anchorReference="anchorPosition" anchorPosition={contextMenu ? { top: contextMenu.y, left: contextMenu.x } : undefined}>
+            <MenuItem onClick={() => handleStyleChange('bold')}><FormatBoldIcon /> Bold</MenuItem>
+            <MenuItem onClick={() => handleStyleChange('italic')}><FormatItalicIcon /> Italic</MenuItem>
+            <MenuItem onClick={() => handleStyleChange('underline')}><FormatUnderlinedIcon /> Underline</MenuItem>
+            <MenuItem onClick={() => { if (!contextMenu) return; setColorPicker({ open: true, elementId: contextMenu.elementId }); setContextMenu(null); }}>Color</MenuItem>
+          </Menu>
+
+          <Dialog open={Boolean(colorPicker)} onClose={() => setColorPicker(null)}>
+            <DialogContent>
+              <SketchPicker color={elements.find(el => el.id === colorPicker?.elementId)?.style?.color || '#000000'} onChange={(color) => {
+                setElements(prev => prev.map(el => el.id === colorPicker?.elementId ? { ...el, style: { ...el.style, color: color.hex } } : el));
+              }} />
+            </DialogContent>
+          </Dialog>
+
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <Dialog open={Boolean(editDialogData)} onClose={() => setEditDialogData(null)} maxWidth="sm" fullWidth>
+              <DialogTitle>
+                {editDialogData?.type === 'company' ? 'Edit Company Information' :
+                  editDialogData?.type === 'buyer' ? 'Edit Buyer Information' :
+                    editDialogData?.type === 'date' ? 'Edit Date and Time' : 'Edit Information'}
+              </DialogTitle>
+              <DialogContent>
+                {editDialogData?.type === 'date' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
+                    <DatePicker label="Date" value={dateTime.date} onChange={(newDate) => { if (newDate) setDateTime(prev => ({ ...prev, date: newDate })); }} />
+                    <TimePicker label="Time" value={dateTime.time} onChange={(newTime) => { if (newTime) setDateTime(prev => ({ ...prev, time: newTime })); }} />
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
+                    {Object.entries(editDialogData?.fields || {}).map(([key, value]) => (
+                      <TextField key={key} fullWidth label={key.charAt(0).toUpperCase() + key.slice(1)} value={String(value)} onChange={(e) => setEditDialogData(prev => prev ? { ...prev, fields: { ...prev.fields, [key]: e.target.value } } : null)} />
+                    ))}
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                  <Button onClick={() => setEditDialogData(null)} color="inherit">Cancel</Button>
+                  <Button onClick={() => {
+                    if (editDialogData?.type === 'date') {
+                      const formatted = `${dateTime.date.format('YYYY-MM-DD')} ${dateTime.time.format('HH:mm')}`;
+                      setElements(prev => prev.map(el => el.id === 'date' ? { ...el, text: `Date: ${formatted}` } : el));
+                    } else if (editDialogData) {
+                      const updates = Object.entries(editDialogData.fields).map(([key, value]) => ({ id: `${editDialogData.type}${key.charAt(0).toUpperCase() + key.slice(1)}`, text: `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}` }));
+                      setElements(prev => prev.map(el => {
+                        const u = updates.find(u => u.id === el.id);
+                        return u ? { ...el, text: u.text } : el;
+                      }));
+                    }
+                    setEditDialogData(null);
+                  }} variant="contained" color="primary">Save</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </LocalizationProvider>
+        </Box>
+
+        {/* Right Sidebar (collapsible) */}
+        <Collapse in={sidebarOpen} orientation="horizontal" timeout={260}>
+          <Card sx={{
+            width: SIDEBAR_WIDTH,
+            height: "1123px",
+            borderLeft: "1px solid #ddd",
+            boxShadow: "-2px 0 6px rgba(0,0,0,0.06)",
+            display: "flex",
+            flexDirection: "column",
+            position: "relative",
+            alignSelf: "flex-start",
+            overflow: "auto",
+            p: 0
+          }}>
+            <CardContent sx={{ pb: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Box component="h3" sx={{ m: 0, fontSize: 18 }}>Table Styles</Box>
+                <IconButton size="small" onClick={() => setSidebarOpen(false)} aria-label="collapse sidebar">
+                  <ChevronRight />
+                </IconButton>
+              </Box>
+
+              <List>
+                {Object.entries(tableStyles).map(([key, styleObj]) => (
+                  <ListItem key={key} disablePadding>
+                    <ListItemButton selected={selectedTableStyle === key} onClick={() => setSelectedTableStyle(key)}>
+                      <ListItemText primary={styleObj.displayName} />
+                    </ListItemButton>
+                  </ListItem>
+                ))}
+              </List>
+
+              <Box sx={{ mt: 2 }}>
+                <Button fullWidth variant="outlined" onClick={() => {
+                  // example: reset to default style
+                  setSelectedTableStyle("purpleWhite");
+                }}>Reset Style</Button>
+              </Box>
+            </CardContent>
+          </Card>
+        </Collapse>
+
+        {/* Expand FAB when collapsed */}
+        {!sidebarOpen && (
+          <Fab
+            color="primary"
+            onClick={() => setSidebarOpen(true)}
+            sx={{
+              position: "fixed",
+              bottom: 24,
+              right: 24,
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.3)",
+              zIndex: 1400
+            }}
+            aria-label="open styles"
+          >
+            <ChevronLeft />
+          </Fab>
+        )}
       </Box>
     </Layout>
   );
