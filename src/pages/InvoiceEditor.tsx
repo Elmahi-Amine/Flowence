@@ -487,6 +487,7 @@ const InvoiceEditor: React.FC = () => {
                   <div
                     ref={getNodeRef(el.id)}
                     data-invoice-element
+                    // Moved mouse events to a wrapper that also covers the lock icon area
                     onMouseEnter={() => setHoveredElement(el.id)}
                     onMouseLeave={() => setHoveredElement(prev => prev === el.id ? null : prev)}
                     onClick={(e) => handleElementSelect(el.id, e)}
@@ -496,9 +497,11 @@ const InvoiceEditor: React.FC = () => {
                       position: "absolute",
                       left: 0,
                       top: 0,
-                      transform: `translate(0px, 0px)`,
+                      transform: `translate(0px, 0px)` ,
                       zIndex: selectedElements.includes(el.id) ? zSelected : zDefault,
-                      width: size.width
+                      width: size.width,
+                      display: "inline-block",
+                      paddingRight: 48 // ← Add padding to keep lock button hover area inside container
                     }}
                   >
                     <div style={{
@@ -510,18 +513,34 @@ const InvoiceEditor: React.FC = () => {
                       height: size.height,
                       position: 'relative'
                     }}>
-                      {/* lock/unlock button */}
-                      <div style={{
-                        position: 'absolute',
-                        right: -40,
-                        top: 2,
-                        display: hoveredElement === el.id ? 'block' : 'none',
-                      }}>
-                        <IconButton size="small" onClick={(ev) => { ev.stopPropagation(); toggleLock(el.id); }} aria-label={el.locked ? 'unlock table' : 'lock table'}>
+
+                      {/* Lock/unlock button */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          right: -36,
+                          top: 2,
+                          width: 36,
+                          height: 36,
+                          display: hoveredElement === el.id ? 'flex' : 'none',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: 'transparent'
+                        }}
+                      >
+                        <IconButton
+                          size="small"
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            toggleLock(el.id);
+                          }}
+                          aria-label={el.locked ? 'unlock table' : 'lock table'}
+                        >
                           {el.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
                         </IconButton>
                       </div>
 
+                      {/* Table itself */}
                       <TableContainer sx={{ ...activeStyle.container, height: "100%" }}>
                         <Table size="small" sx={{ borderCollapse: 'separate' }}>
                           <TableHead>
@@ -574,51 +593,17 @@ const InvoiceEditor: React.FC = () => {
                         </Table>
                       </TableContainer>
 
-                      {/* Resize handles */}
-                      {/* Right edge (E) */}
-                      <div
-                        onMouseDown={(e) => startResize(e, el.id, 'e')}
-                        style={{
-                          position: "absolute",
-                          top: 6,
-                          bottom: 6,
-                          right: 0,
-                          width: 6,
-                          cursor: "ew-resize",
-                          background: "transparent"
-                        }}
-                      />
-                      {/* Bottom edge (S) */}
-                      <div
-                        onMouseDown={(e) => startResize(e, el.id, 's')}
-                        style={{
-                          position: "absolute",
-                          left: 6,
-                          right: 6,
-                          bottom: 0,
-                          height: 6,
-                          cursor: "ns-resize",
-                          background: "transparent"
-                        }}
-                      />
-                      {/* Bottom-right corner (SE) */}
-                      <div
-                        onMouseDown={(e) => startResize(e, el.id, 'se')}
-                        style={{
-                          position: "absolute",
-                          bottom: 0,
-                          right: 0,
-                          width: 16,
-                          height: 16,
-                          cursor: "nwse-resize",
-                          background: "#2196f3",
-                          borderRadius: 2
-                        }}
-                        title="Resize"
-                      />
+                      {/* Resize handles stay unchanged */}
+                      {/* Right edge */}
+                      <div onMouseDown={(e) => startResize(e, el.id, 'e')} style={{ position: "absolute", top: 6, bottom: 6, right: 0, width: 6, cursor: "ew-resize", background: "transparent" }} />
+                      {/* Bottom edge */}
+                      <div onMouseDown={(e) => startResize(e, el.id, 's')} style={{ position: "absolute", left: 6, right: 6, bottom: 0, height: 6, cursor: "ns-resize", background: "transparent" }} />
+                      {/* Bottom-right corner */}
+                      <div onMouseDown={(e) => startResize(e, el.id, 'se')} style={{ position: "absolute", bottom: 0, right: 0, width: 16, height: 16, cursor: "nwse-resize", background: "#2196f3", borderRadius: 2 }} title="Resize" />
                     </div>
                   </div>
                 </Draggable>
+
               );
             }
 
