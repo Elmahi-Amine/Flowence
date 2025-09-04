@@ -17,10 +17,9 @@ export default function DarkModeToggle() {
 
   return (
     <IconButton 
-      disableRipple // disables the click ripple effect
+      disableRipple 
       sx={(theme: any) => ({ 
-        "&:focus": { outline: "none" }, // removes focus outline
-        // primary blue on light mode, normal text color on dark
+        "&:focus": { outline: "none" }, 
         color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary,
       })}
       size='small' 

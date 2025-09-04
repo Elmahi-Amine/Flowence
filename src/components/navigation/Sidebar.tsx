@@ -14,7 +14,6 @@ import {
 import HomeIcon from "@mui/icons-material/Home";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { useNavigate } from "react-router-dom";
 
 const drawerWidth = 240;
@@ -71,20 +70,20 @@ const Sidebar: React.FC = () => {
             />
           </ListItem>
 
-          <ListItem onClick={() => navigate("*")}>
+          <ListItem onClick={() => navigate("/stock")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <PeopleIcon />
             </ListItemIcon>
             <ListItemText
               primary={
                 <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Users
+                  Stock
                 </Typography>
               }
             />
           </ListItem>
 
-          <ListItem onClick={() => navigate("*")}>
+          {/* <ListItem onClick={() => navigate("*")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <SettingsIcon />
             </ListItemIcon>
@@ -95,7 +94,7 @@ const Sidebar: React.FC = () => {
                 </Typography>
               }
             />
-          </ListItem>
+          </ListItem> */}
         </List>
       </Box>
     </Drawer>
