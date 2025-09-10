@@ -11,12 +11,20 @@ import {
 } from "@mui/material";
 
 // Icons
-import HomeIcon from "@mui/icons-material/Home";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
+import InventoryIcon from '@mui/icons-material/Inventory';
 import { useNavigate } from "react-router-dom";
 
 const drawerWidth = 240;
+
+const routes = [
+  { text: "Dashboard", icon: <DashboardIcon />, path: "/dashboard" },
+  { text: "Products", icon: <InventoryIcon />, path: "/products" },
+  { text: "Stock", icon: <QueryStatsIcon />, path: "/stock" },
+  //{ text: "Settings", icon: <SettingsIcon />, path: "/settings" },
+]
+
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -44,7 +52,21 @@ const Sidebar: React.FC = () => {
       {/* Sidebar content */}
       <Box sx={{ overflowY: "auto" }}>
         <List>
-          <ListItem onClick={() => navigate("/dashboard")}>
+          {routes.map((route) => (
+            <ListItem onClick={() => navigate(route.path)}>
+            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+              {route.icon}
+            </ListItemIcon>
+            <ListItemText
+              primary={
+                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                  {route.text}
+                </Typography>
+              }
+            />
+          </ListItem>
+          ))}
+          {/* <ListItem onClick={() => navigate("/dashboard")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
               <HomeIcon />
             </ListItemIcon>
@@ -81,7 +103,7 @@ const Sidebar: React.FC = () => {
                 </Typography>
               }
             />
-          </ListItem>
+          </ListItem> */}
 
           {/* <ListItem onClick={() => navigate("*")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
