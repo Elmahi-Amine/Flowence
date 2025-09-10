@@ -1,212 +1,139 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Box,
-  Paper,
-  Card,
-  CardContent,
-  CardMedia,
-  Typography,
-  Divider,
-  Grid,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  IconButton,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import { useParams } from "react-router-dom";
+  Button,
+  Container,
+  Typography,
+  Paper,
+} from '@mui/material';
 
-const product = {
-  id: 1,
-  sku: "Uf001",
-  name: "Toilet Paper",
-  description: "x9 toilet paper rolls , thick with soft texture",
-  mark: "Dalaa",
-  image: "/images/products/toiletPaper.png",
-};
-
-type StockMovement = {
+// 1. Define the data structure
+interface Product {
   id: number;
-  date: String;
-  type: "PURCHASE" | "SALE" | "RETURN" | "EDIT";
-  quantity: number;
-  businessPartner: String;
-  document?: String;
-};
-const rows: StockMovement[] = [
-  { id: 1, date: "2023-10-01", type: "PURCHASE", quantity: 100, businessPartner: "Supplier A", document: "invoice-23-10-01.pdf" },
-  { id: 2, date: "2023-10-05", type: "SALE", quantity: 50, businessPartner: "Custumer 0", document: "mreport-23-10-05.pdf" },
-  { id: 3, date: "2023-10-10", type: "PURCHASE", quantity: 200, businessPartner: "Supplier C", document: "invoice-23-10-10.pdf" },
-  { id: 4, date: "2023-10-15", type: "SALE", quantity: 80, businessPartner: "Customer 0", document: "mreport-23-10-15.pdf" },
-];
+  sku: string;
+  name: string;
+  description: string;
+  mark: string;
+  image: string;
+}
 
-const columns: GridColDef[] = [
-  { field: "id", headerName: "ID" },
-  { field: "date", headerName: "Date", width: 150 },
-  { field: "type", headerName: "Type", width: 150 },
-  { field: "quantity", headerName: "Quantity", width: 120 },
-  { field: "businessPartner", headerName: "BusinessPartner", width: 150 },
-  { field: "document", headerName: "Document", width: 200 },
-];
+// 2. Create the Form Component
+export const ProductForm: React.FC = () => {
+  const [product, setProduct] = useState<Product>({
+    id: Math.floor(Math.random() * 1000), // Example: auto-generate or fetch ID
+    sku: '',
+    name: '',
+    description: '',
+    mark: '',
+    image: '',
+  });
 
-const paginationModel = { page: 0, pageSize: 5 };
-
-const ProductStockDetails = () => {
-  const { sku } = useParams<{ sku: string }>();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [confirmExit, setConfirmExit] = useState(false);
-  const [formData, setFormData] = useState({ id: "", sku: "", name: "", description: "", mark: "" });
-  const [dirty, setDirty] = useState(false);
-
-  const handleOpen = (editMode = false) => {
-    if (editMode) {
-      setFormData({
-        id: String(product.id),
-        sku: product.sku,
-        name: product.name,
-        description: product.description,
-        mark: product.mark,
-      });
-    } else {
-      setFormData({ id: "", sku: "", name: "", description: "", mark: "" });
-    }
-    setDialogOpen(true);
-    setDirty(false);
+  // A single handler to update the state for any text field
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setProduct((prevProduct) => ({
+      ...prevProduct,
+      [name]: value,
+    }));
   };
 
-  const handleClose = () => {
-    if (dirty) setConfirmExit(true);
-    else setDialogOpen(false);
-  };
-
-  const handleConfirmExit = () => {
-    setConfirmExit(false);
-    setDialogOpen(false);
-    setDirty(false);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setDirty(true);
-  };
-
-  const handleSubmit = () => {
-    console.log("Submitted product:", formData);
-    setDialogOpen(false);
-    setDirty(false);
+  // Handle the form submission
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); // Prevent the default browser page reload
+    console.log('Form Submitted:', product);
+    // Here you would typically send the data to an API
+    // alert('Product data logged to the console!');
   };
 
   return (
-    <div>
-      <h2 style={{ marginBottom: "20px" }}>Product</h2>
-
-      {/* Buttons */}
-      <Box sx={{ display: "flex", gap: 2, marginBottom: 3 }}>
-        <Button variant="contained" color="primary" onClick={() => handleOpen(true)}>
-          Edit Product
-        </Button>
-        <Button variant="outlined" color="success" onClick={() => handleOpen(false)}>
-          New Product
-        </Button>
-      </Box>
-
-      {/* Product Card */}
-      <Card
-        sx={{
-          display: "flex",
-          maxWidth: 700,
-          p: 2,
-          borderRadius: 3,
-          boxShadow: 3,
-          margin: "20px auto",
-        }}
-      >
-        <CardMedia
-          component="img"
-          sx={{ width: 200, objectFit: "contain", borderRadius: 2, bgcolor: "#f5f5f5" }}
-          image={product.image}
-          alt={product.name}
-        />
-
-        <CardContent sx={{ flex: 1 }}>
-          <Typography variant="h6" gutterBottom>
-            Product Details
-          </Typography>
-          <Divider sx={{ mb: 2 }} />
-
-          <Grid container spacing={1}>
-            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>ID</Typography></Grid>
-            <Grid size={8}><Typography>{product.id}</Typography></Grid>
-
-            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>SKU</Typography></Grid>
-            <Grid size={8}><Typography>{product.sku}</Typography></Grid>
-
-            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Name</Typography></Grid>
-            <Grid size={8}><Typography>{product.name}</Typography></Grid>
-
-            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Mark</Typography></Grid>
-            <Grid size={8}><Typography>{product.mark}</Typography></Grid>
-
-            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Description</Typography></Grid>
-            <Grid size={8}><Typography>{product.description}</Typography></Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      <h2 style={{ marginBottom: "20px" }}>Product Stock Records</h2>
-      <Box sx={{ flexGrow: 1, marginRight: 2 }}>
-        <Paper sx={{ height: 400, width: "100%" }}>
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            initialState={{ pagination: { paginationModel } }}
-            pageSizeOptions={[5, 10]}
-            checkboxSelection
-            sx={{ border: 0 }}
+    <Container maxWidth="sm">
+      <Paper elevation={3} sx={{ p: 4, mt: 4 }}>
+        <Typography variant="h4" component="h1" gutterBottom align="center">
+          Product Details
+        </Typography>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2, // Adds space between form fields
+          }}
+          noValidate
+          autoComplete="off"
+        >
+          {/* --- Form Fields --- */}
+          <TextField
+            label="Product ID"
+            name="id"
+            value={product.id}
+            fullWidth
+            disabled // ID is usually not user-editable
+            variant="outlined"
           />
-        </Paper>
-      </Box>
-
-      {/* Product Form Dialog */}
-      <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          {formData.id ? "Edit Product" : "New Product"}
-          <IconButton onClick={handleClose}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent>
-          <TextField label="ID" name="id" value={formData.id} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
-          <TextField label="SKU" name="sku" value={formData.sku} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
-          <TextField label="Name" name="name" value={formData.name} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
-          <TextField label="Mark" name="mark" value={formData.mark} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
-          <TextField label="Description" name="description" value={formData.description} onChange={handleChange} fullWidth multiline rows={3} />
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={handleClose} color="inherit">Cancel</Button>
-          <Button variant="contained" onClick={handleSubmit} color="primary">Save</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Confirm Exit Dialog */}
-      <Dialog open={confirmExit} onClose={() => setConfirmExit(false)}>
-        <DialogTitle>Unsaved Changes</DialogTitle>
-        <DialogContent>
-          <Typography>You have unsaved changes. Do you really want to exit?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmExit(false)}>Stay</Button>
-          <Button color="error" onClick={handleConfirmExit}>Exit Without Saving</Button>
-        </DialogActions>
-      </Dialog>
-    </div>
+          <TextField
+            label="SKU (Stock Keeping Unit)"
+            name="sku"
+            value={product.sku}
+            onChange={handleChange}
+            fullWidth
+            required
+            variant="outlined"
+            helperText="A unique identifier for the product (e.g., ABC-1234)."
+          />
+          <TextField
+            label="Product Name"
+            name="name"
+            value={product.name}
+            onChange={handleChange}
+            fullWidth
+            required
+            variant="outlined"
+          />
+          <TextField
+            label="Mark / Brand"
+            name="mark"
+            value={product.mark}
+            onChange={handleChange}
+            fullWidth
+            variant="outlined"
+          />
+          <TextField
+            label="Description"
+            name="description"
+            value={product.description}
+            onChange={handleChange}
+            fullWidth
+            multiline
+            rows={4} // Makes the description field larger
+            variant="outlined"
+          />
+          <TextField
+            label="Image URL"
+            name="image"
+            type="url"
+            value={product.image}
+            onChange={handleChange}
+            fullWidth
+            variant="outlined"
+            helperText="Provide a direct link to the product image."
+          />
+          
+          {/* --- Submit Button --- */}
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            size="large"
+            sx={{ mt: 2 }} // Add some margin top for spacing
+          >
+            Submit Product
+          </Button>
+        </Box>
+      </Paper>
+    </Container>
   );
 };
 
-export default ProductStockDetails;
+export default ProductForm;

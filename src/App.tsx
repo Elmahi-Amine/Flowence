@@ -7,6 +7,7 @@ import { Stock } from "./pages/Stock";
 import Test from "./pages/Test";
 import ProductStockDetails from "./pages/ProductStockDetails";
 import Products from "./pages/Products";
+import ProductForm from "./pages/ProductForm";
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { path: "help", element: <Login /> },
       { path: "stock/:sku", element: <ProductStockDetails/> },
       { path: "products", element: <Products /> },
+      { path: "products/:sku", element: <ProductForm/> },
       //{ path: "*", element: <Dashboard /> } // Fallback for unknown routes within layout
     ],
   },

@@ -19,9 +19,9 @@ import { useNavigate } from "react-router-dom";
 const drawerWidth = 240;
 
 const routes = [
-  { text: "Dashboard", icon: <DashboardIcon />, path: "/dashboard" },
-  { text: "Products", icon: <InventoryIcon />, path: "/products" },
-  { text: "Stock", icon: <QueryStatsIcon />, path: "/stock" },
+  { text: "Dashboard", icon: <DashboardIcon />, path: "/dashboard",key:1 },
+  { text: "Products", icon: <InventoryIcon />, path: "/products" ,key:2},
+  { text: "Stock", icon: <QueryStatsIcon />, path: "/stock",key:3 },
   //{ text: "Settings", icon: <SettingsIcon />, path: "/settings" },
 ]
 
@@ -53,13 +53,13 @@ const Sidebar: React.FC = () => {
       <Box sx={{ overflowY: "auto" }}>
         <List>
           {routes.map((route) => (
-            <ListItem onClick={() => navigate(route.path)}>
-            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              {route.icon}
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+            <ListItem onClick={() => navigate(route.path)} key={route.key}>
+              <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
+                {route.icon}
+              </ListItemIcon>
+              <ListItemText
+                primary={
+                  <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
                   {route.text}
                 </Typography>
               }

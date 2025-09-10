@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -11,6 +12,12 @@ import {
   Collapse,
   Grid,
   Fab,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
 } from "@mui/material";
 import TuneIcon from "@mui/icons-material/Tune";
 import SearchIcon from "@mui/icons-material/Search";
@@ -18,7 +25,8 @@ import FilterListAltIcon from "@mui/icons-material/FilterListAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import EditIcon from "@mui/icons-material/Edit";
-import AddIcon from '@mui/icons-material/Add';
+import AddIcon from "@mui/icons-material/Add";
+
 interface Product {
   id: number;
   sku: string;
@@ -28,7 +36,7 @@ interface Product {
   image: string;
 }
 
-const products: Product[] = [
+const productsData: Product[] = [
   { id: 1, sku: "Ufe22", name: "Toilet Paper", description: "Soft and absorbent toilet paper", mark: "dalaa", image: "/images/products/toiletPaper.png" },
   { id: 2, sku: "Ufe23", name: "Soap", description: "Gentle cleansing soap", mark: "dalaa", image: "/images/products/soap.png" },
   { id: 3, sku: "Ufe24", name: "Shampoo", description: "Nourishing shampoo for all hair types", mark: "dalaa", image: "/images/products/shampoo.png" },
@@ -37,10 +45,43 @@ const products: Product[] = [
 ];
 
 const Products: React.FC = () => {
+  const [products, setProducts] = useState<Product[]>(productsData);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Partial<Product>>({});
 
   const toggleExpand = (id: number) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleOpenDialog = (product?: Product) => {
+    if (product) {
+      setSelectedProduct(product);
+      setEditMode(true);
+    } else {
+      setSelectedProduct({});
+      setEditMode(false);
+    }
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, files } = e.target;
+    setSelectedProduct((prev) => ({
+      ...prev,
+      [name]: name === "image" && files ? files[0] : value,
+    }));
+  };
+
+  const handleSubmit = () => {
+    console.log("Submitted Data:", selectedProduct);
+    setDialogOpen(false);
   };
 
   return (
@@ -102,10 +143,10 @@ const Products: React.FC = () => {
             {/* Right: Details */}
             <div style={{ flex: 1, marginLeft: "16px" }}>
               {/* Title Row */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center",margin:"auto" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "auto" }}>
                 <Typography variant="h6">{product.name}</Typography>
                 <div>
-                  <IconButton color="primary" size="small">
+                  <IconButton color="primary" size="small" onClick={() => handleOpenDialog(product)}>
                     <EditIcon />
                   </IconButton>
                   <IconButton onClick={() => toggleExpand(product.id)}>
@@ -140,21 +181,44 @@ const Products: React.FC = () => {
             </div>
           </Card>
         );
-        })}
-        <Fab
+      })}
+
+      {/* Floating Add Button */}
+      <Fab
         color="secondary"
         aria-label="add"
+        onClick={() => handleOpenDialog()}
         sx={{
-            position: "fixed",      // Makes it float
-            bottom: 24,            // Distance from the bottom
-            right: 24,             // Distance from the right
-            boxShadow: 4,          // Adds shadow
-            zIndex: 1500,          // Stays above other content
+          position: "fixed",
+          bottom: 24,
+          right: 24,
+          boxShadow: 4,
+          zIndex: 1500,
         }}
-        onClick={() => alert("Add button clicked!")}
-        >
+      >
         <AddIcon />
-        </Fab>
+      </Fab>
+
+      {/* Dialog for Create/Edit Product */}
+      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+        <DialogTitle>{editMode ? "Edit Product" : "New Product"}</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 2 }}>
+          <div style={{ display : "flex", flexDirection:"column",padding:8,gap:"10px"}}>
+            <TextField label="SKU" name="sku" value={selectedProduct.sku || ""} onChange={handleFormChange} fullWidth />
+            <TextField label="Name" name="name" value={selectedProduct.name || ""} onChange={handleFormChange} fullWidth />
+            <TextField label="Description" name="description" value={selectedProduct.description || ""} onChange={handleFormChange} fullWidth />
+            <TextField label="Mark" name="mark" value={selectedProduct.mark || ""} onChange={handleFormChange} fullWidth />
+            <label htmlFor="image">Product Image:  </label>
+            <input type="file" name="image" accept="image/*" onChange={handleFormChange} />
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog} color="inherit">Cancel</Button>
+          <Button variant="contained" color="primary" onClick={handleSubmit}>
+            {editMode ? "Save" : "Create"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
