@@ -1,107 +1,212 @@
+import React, { useState } from "react";
 import {
-  VictoryChart,
-  VictoryBar,
-  VictoryTheme,
-  VictoryStack,
-  VictoryAxis,
-  VictoryTooltip,
-  VictoryLegend,
-} from "victory";
+  Box,
+  Paper,
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Divider,
+  Grid,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  IconButton,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { useParams } from "react-router-dom";
 
-type Product = {
-  first: boolean;
-  id: number;
-  code: string;
-  name: string;
-  currentOldStock: number;
-  currentNewStock: number;
-  oldStock: number;
-  newStock: number;
-  image: string;
+const product = {
+  id: 1,
+  sku: "Uf001",
+  name: "Toilet Paper",
+  description: "x9 toilet paper rolls , thick with soft texture",
+  mark: "Dalaa",
+  image: "/images/products/toiletPaper.png",
 };
 
-const products: Product[] = [
-  { first: true, id: 1, code: "Uf001", name: "Toilet Paper", currentOldStock: 180, currentNewStock: 450, oldStock: 222, newStock: 500, image: "/images/products/toiletPaper.png" },
-  { first: false, id: 2, code: "Uf002", name: "Soap", currentOldStock: 50, currentNewStock: 250, oldStock: 100, newStock: 300, image: "/images/products/soap.png" },
-  { first: false, id: 3, code: "Uf003", name: "Shampoo", currentOldStock: 120, currentNewStock: 100, oldStock: 150, newStock: 400, image: "/images/products/shampoo.png" },
-  { first: false, id: 4, code: "Uf004", name: "Conditioner", currentOldStock: 190, currentNewStock: 400, oldStock: 200, newStock: 450, image: "/images/products/conditioner.png" },
-  { first: false, id: 5, code: "Uf005", name: "Toothpaste", currentOldStock: 90, currentNewStock: 300, oldStock: 180, newStock: 350, image: "/images/products/toothPaste.png" },
+type StockMovement = {
+  id: number;
+  date: String;
+  type: "PURCHASE" | "SALE" | "RETURN" | "EDIT";
+  quantity: number;
+  businessPartner: String;
+  document?: String;
+};
+const rows: StockMovement[] = [
+  { id: 1, date: "2023-10-01", type: "PURCHASE", quantity: 100, businessPartner: "Supplier A", document: "invoice-23-10-01.pdf" },
+  { id: 2, date: "2023-10-05", type: "SALE", quantity: 50, businessPartner: "Custumer 0", document: "mreport-23-10-05.pdf" },
+  { id: 3, date: "2023-10-10", type: "PURCHASE", quantity: 200, businessPartner: "Supplier C", document: "invoice-23-10-10.pdf" },
+  { id: 4, date: "2023-10-15", type: "SALE", quantity: 80, businessPartner: "Customer 0", document: "mreport-23-10-15.pdf" },
 ];
 
-// Assign fixed colors to products
-const productColors = [
-  "#4F46E5", // Toilet Paper
-  "#10B981", // Soap
-  "#F59E0B", // Shampoo
-  "#EF4444", // Conditioner
-  "#8B5CF6", // Toothpaste
+const columns: GridColDef[] = [
+  { field: "id", headerName: "ID" },
+  { field: "date", headerName: "Date", width: 150 },
+  { field: "type", headerName: "Type", width: 150 },
+  { field: "quantity", headerName: "Quantity", width: 120 },
+  { field: "businessPartner", headerName: "BusinessPartner", width: 150 },
+  { field: "document", headerName: "Document", width: 200 },
 ];
 
-export default function ProductStockChart() {
-    return (
-        <div style={{ width: "100%" }}>
-        <div className="p-4 bg-white shadow rounded">
-        <h2 className="text-lg font-semibold mb-4">Product Stock Overview</h2>
+const paginationModel = { page: 0, pageSize: 5 };
 
-        <VictoryChart
-            theme={VictoryTheme.material}
-            domainPadding={{ x: 60 }}
-        >
-            {/* Legend for products */}
-            <VictoryLegend
-            x={100}
-            y={-10}
-            orientation="horizontal"
-            gutter={20}
-            itemsPerRow={3}
-            style={{ labels: { fontSize: 12 } }}
-            data={products.map((p, i) => ({
-                name: p.name,
-                symbol: { fill: productColors[i] },
-            }))}
-            />
+const ProductStockDetails = () => {
+  const { sku } = useParams<{ sku: string }>();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [formData, setFormData] = useState({ id: "", sku: "", name: "", description: "", mark: "" });
+  const [dirty, setDirty] = useState(false);
 
-            {/* X & Y Axes */}
-            <VictoryAxis style={{ tickLabels: { fontSize: 12 } }} />
-            <VictoryAxis dependentAxis tickFormat={(y) => `${y}`} />
+  const handleOpen = (editMode = false) => {
+    if (editMode) {
+      setFormData({
+        id: String(product.id),
+        sku: product.sku,
+        name: product.name,
+        description: product.description,
+        mark: product.mark,
+      });
+    } else {
+      setFormData({ id: "", sku: "", name: "", description: "", mark: "" });
+    }
+    setDialogOpen(true);
+    setDirty(false);
+  };
 
-            {/* OLD STOCK STACK */}
-            <VictoryStack>
-            {products.map((p, i) => (
-                <VictoryBar
-                key={`old-${p.id}`}
-                data={[{ x: "Starting", y: p.oldStock, label: `${p.name}: ${p.oldStock}` }]}
-                style={{ data: { fill: productColors[i], width: 30 } }}
-                labelComponent={<VictoryTooltip />}
-                />
-            ))}
-            </VictoryStack>
+  const handleClose = () => {
+    if (dirty) setConfirmExit(true);
+    else setDialogOpen(false);
+  };
 
-            {/* CURRENT OLD STOCK STACK */}
-            <VictoryStack>
-            {products.map((p, i) => (
-                <VictoryBar
-                key={`current-old-${p.id}`}
-                data={[{ x: "Current", y: p.currentOldStock, label: `${p.name}: ${p.currentOldStock}` }]}
-                style={{ data: { fill: productColors[i], width: 30 } }}
-                labelComponent={<VictoryTooltip />}
-                />
-            ))}
-            </VictoryStack>
+  const handleConfirmExit = () => {
+    setConfirmExit(false);
+    setDialogOpen(false);
+    setDirty(false);
+  };
 
-            {/* NEW STOCK STACK */}
-            <VictoryStack>
-            {products.map((p, i) => (
-                <VictoryBar
-                key={`new-${p.id}`}
-                data={[{ x: "New", y: p.newStock, label: `${p.name}: ${p.newStock}` }]}
-                style={{ data: { fill: productColors[i], width: 30 } }}
-                labelComponent={<VictoryTooltip />}
-                />
-            ))}
-            </VictoryStack>
-        </VictoryChart>
-        </div>
-        </div>
-    );
-}
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setDirty(true);
+  };
+
+  const handleSubmit = () => {
+    console.log("Submitted product:", formData);
+    setDialogOpen(false);
+    setDirty(false);
+  };
+
+  return (
+    <div>
+      <h2 style={{ marginBottom: "20px" }}>Product</h2>
+
+      {/* Buttons */}
+      <Box sx={{ display: "flex", gap: 2, marginBottom: 3 }}>
+        <Button variant="contained" color="primary" onClick={() => handleOpen(true)}>
+          Edit Product
+        </Button>
+        <Button variant="outlined" color="success" onClick={() => handleOpen(false)}>
+          New Product
+        </Button>
+      </Box>
+
+      {/* Product Card */}
+      <Card
+        sx={{
+          display: "flex",
+          maxWidth: 700,
+          p: 2,
+          borderRadius: 3,
+          boxShadow: 3,
+          margin: "20px auto",
+        }}
+      >
+        <CardMedia
+          component="img"
+          sx={{ width: 200, objectFit: "contain", borderRadius: 2, bgcolor: "#f5f5f5" }}
+          image={product.image}
+          alt={product.name}
+        />
+
+        <CardContent sx={{ flex: 1 }}>
+          <Typography variant="h6" gutterBottom>
+            Product Details
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+
+          <Grid container spacing={1}>
+            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>ID</Typography></Grid>
+            <Grid size={8}><Typography>{product.id}</Typography></Grid>
+
+            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>SKU</Typography></Grid>
+            <Grid size={8}><Typography>{product.sku}</Typography></Grid>
+
+            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Name</Typography></Grid>
+            <Grid size={8}><Typography>{product.name}</Typography></Grid>
+
+            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Mark</Typography></Grid>
+            <Grid size={8}><Typography>{product.mark}</Typography></Grid>
+
+            <Grid size={4}><Typography color="text.secondary" fontWeight={600}>Description</Typography></Grid>
+            <Grid size={8}><Typography>{product.description}</Typography></Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+      <h2 style={{ marginBottom: "20px" }}>Product Stock Records</h2>
+      <Box sx={{ flexGrow: 1, marginRight: 2 }}>
+        <Paper sx={{ height: 400, width: "100%" }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            initialState={{ pagination: { paginationModel } }}
+            pageSizeOptions={[5, 10]}
+            checkboxSelection
+            sx={{ border: 0 }}
+          />
+        </Paper>
+      </Box>
+
+      {/* Product Form Dialog */}
+      <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          {formData.id ? "Edit Product" : "New Product"}
+          <IconButton onClick={handleClose}>
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent>
+          <TextField label="ID" name="id" value={formData.id} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
+          <TextField label="SKU" name="sku" value={formData.sku} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
+          <TextField label="Name" name="name" value={formData.name} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
+          <TextField label="Mark" name="mark" value={formData.mark} onChange={handleChange} fullWidth sx={{ mb: 2 }} />
+          <TextField label="Description" name="description" value={formData.description} onChange={handleChange} fullWidth multiline rows={3} />
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose} color="inherit">Cancel</Button>
+          <Button variant="contained" onClick={handleSubmit} color="primary">Save</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Confirm Exit Dialog */}
+      <Dialog open={confirmExit} onClose={() => setConfirmExit(false)}>
+        <DialogTitle>Unsaved Changes</DialogTitle>
+        <DialogContent>
+          <Typography>You have unsaved changes. Do you really want to exit?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmExit(false)}>Stay</Button>
+          <Button color="error" onClick={handleConfirmExit}>Exit Without Saving</Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+};
+
+export default ProductStockDetails;
