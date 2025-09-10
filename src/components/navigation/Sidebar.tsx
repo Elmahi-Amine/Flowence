@@ -13,7 +13,7 @@ import {
 // Icons
 import HomeIcon from "@mui/icons-material/Home";
 import DashboardIcon from "@mui/icons-material/Dashboard";
-import PeopleIcon from "@mui/icons-material/People";
+import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import { useNavigate } from "react-router-dom";
 
 const drawerWidth = 240;
@@ -72,7 +72,7 @@ const Sidebar: React.FC = () => {
 
           <ListItem onClick={() => navigate("/stock")}>
             <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              <PeopleIcon />
+              <QueryStatsIcon />
             </ListItemIcon>
             <ListItemText
               primary={

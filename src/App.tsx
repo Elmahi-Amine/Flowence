@@ -1,26 +1,30 @@
 //import './App.css'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import  Login  from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import InvoiceEditor from './pages/InvoiceEditor'
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import Index from "./pages/Index"
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import { Stock } from "./pages/Stock";
+import Test from "./pages/Test";
+import ProductStockDetails from "./pages/ProductStockDetails";
 
-function App() {
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Index />,   // Main layout wrapper
+    children: [
+      { index: true, element: <Stock /> },               // Default page
+      { path: "dashboard", element: <Dashboard /> },
+      { path: "stock", element: <Stock /> },
+      { path: "help", element: <Login /> },
+      { path: "stock/:sku", element: <ProductStockDetails/> }
+      //{ path: "*", element: <Dashboard /> } // Fallback for unknown routes within layout
+    ],
+  },
+  { path: "/login", element: <Login /> },
+  { path: "*", element: <Test /> }, // go to test for now
+]);
 
-
-  return (
-    <>
-      <Router>
-        <Routes>
-          <Route path="/"      element={<Login />} />
-          <Route path="/help"  element={<Login />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/invoice-editor" element={<InvoiceEditor />} />
-          <Route path="*"     element={<Login />} />
-        </Routes>
-      </Router>
-    </>
-  )
+export default function App() {
+  return <RouterProvider router={router} />;
 }
 
-export default App
