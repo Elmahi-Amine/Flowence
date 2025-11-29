@@ -12,9 +12,7 @@ import {
 } from "@mui/material";
 import {Grid} from "@mui/material";
 
-const productb = {
-    first: true, id: 1, code: "Uf001", name: "Toilet Paper", currentOldStock: 180, currentNewStock: 450, oldStock: 222, newStock: 500, image: "/images/products/toiletPaper.png"
-}
+
 const product={
     id:1,sku:"Uf001",name:"Toilet Paper",description:"x9 toilet paper rolls , thick with soft texture",mark:"Dalaa",image:"/images/products/toiletPaper.png"
 }
@@ -66,12 +64,12 @@ const ProductStockDetails = () => {
     console.log(`sku of product requested : ${sku}`);
     console.log(product);
     return (
-        <div>
+        <div style={{  width: "100%", margin: "11", display: "flex", flexDirection: "column", padding: "20px" }}>
             <h2 style={{marginBottom:"20px"}}>Product</h2>
                 <Card
                 sx={{
                     display: "flex",
-                    maxWidth: 700,
+                
                     p: 2,
                     borderRadius: 3,
                     boxShadow: 3,

@@ -3,7 +3,7 @@ import Layout from "../components/layout/Layout";
 
 export default function Index(){
     return (
-        <Layout title="">
+        <Layout title="" >
             <Outlet />
         </Layout>
     );

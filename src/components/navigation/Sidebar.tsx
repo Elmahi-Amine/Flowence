@@ -2,121 +2,118 @@ import React from "react";
 import {
   Drawer,
   List,
-  ListItem,
+  ListItemButton,
   ListItemIcon,
   ListItemText,
   Toolbar,
   Box,
-  Typography,
+  Divider,
+  ListSubheader,
+  alpha,
 } from "@mui/material";
+import { useNavigate, useLocation } from "react-router-dom";
 
-// Icons
+// (Keep all your icon imports as they were)
 import DashboardIcon from "@mui/icons-material/Dashboard";
-import QueryStatsIcon from '@mui/icons-material/QueryStats';
-import InventoryIcon from '@mui/icons-material/Inventory';
-import { useNavigate } from "react-router-dom";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import InventoryIcon from "@mui/icons-material/Inventory";
+import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
+import SummarizeIcon from "@mui/icons-material/Summarize";
+import EditNoteIcon from '@mui/icons-material/EditNote';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+
 
 const drawerWidth = 240;
 
-const routes = [
-  { text: "Dashboard", icon: <DashboardIcon />, path: "/dashboard",key:1 },
-  { text: "Products", icon: <InventoryIcon />, path: "/products" ,key:2},
-  { text: "Stock", icon: <QueryStatsIcon />, path: "/stock",key:3 },
-  //{ text: "Settings", icon: <SettingsIcon />, path: "/settings" },
-]
+const mainRoutes = [
+  { text: "Dashboard", icon: <DashboardIcon />, path: "/dashboard", key: 1 },
+  { text: "Products", icon: <InventoryIcon />, path: "/products", key: 2 },
+  { text: "Stock", icon: <QueryStatsIcon />, path: "/stock", key: 3 },
+  { text: "Operations", icon: <RequestQuoteIcon />, path: "/operations", key: 4 },
+  { text: "Sales Reports", icon: <SummarizeIcon />, path: "/sales-reports", key: 5 },
+];
 
+const quickActionRoutes = [
+    
+    { text: "Edit Stock", icon: <EditNoteIcon />, path: "/operations/new", key: 7 },
+    { text: "M Report", icon: <AssessmentIcon />, path: "/operations/new", key: 8 },
+    { text: "Purchase Report", icon: <ReceiptLongIcon />, path: "/operations/new", key: 9 },
+]
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const commonItemStyles = (theme: any) => ({
+    // Default state: Set text and icon color to your primary blue
+    color: theme.palette.primary.main,
+    '& .MuiListItemIcon-root': {
+      color: 'inherit', // Makes icon inherit the blue color
+    },
+
+    // Hover state for non-selected items
+    '&:hover': {
+      backgroundColor: alpha(theme.palette.primary.main, 0.04),
+    },
+  });
+
   return (
     <Drawer
       variant="permanent"
       sx={{
         width: drawerWidth,
-        left: 0,
-        "& .MuiDrawer-paper": (theme: any) => ({
+        flexShrink: 0,
+        "& .MuiDrawer-paper": {
           width: drawerWidth,
           boxSizing: "border-box",
-          // start the drawer BELOW the TopBar so TopBar can span the full width
-          top: "0",
-          zIndex: theme.zIndex.drawer,
-          backgroundColor: theme.palette.background.paper,
-          color: theme.palette.text.primary,
-          borderRight: `1px solid ${theme.palette.divider}`, // outlined look
-        }),
+        },
       }}
     >
-      {/* keep Toolbar if you want consistent spacing */}
       <Toolbar />
-
-      {/* Sidebar content */}
       <Box sx={{ overflowY: "auto" }}>
         <List>
-          {routes.map((route) => (
-            <ListItem onClick={() => navigate(route.path)} key={route.key}>
-              <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                {route.icon}
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  {route.text}
-                </Typography>
-              }
-            />
-          </ListItem>
+          {mainRoutes.map((route) => (
+            <ListItemButton
+              key={route.key}
+              selected={location.pathname === route.path}
+              onClick={() => navigate(route.path)}
+              sx={(theme) => ({
+                ...commonItemStyles(theme),
+                // Selected state: ONLY change the background
+                '&.Mui-selected': {
+                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+                  '&:hover': {
+                    backgroundColor: alpha(theme.palette.primary.main, 0.12),
+                  },
+                },
+              })}
+            >
+              <ListItemIcon>{route.icon}</ListItemIcon>
+              <ListItemText primary={route.text} />
+            </ListItemButton>
           ))}
-          {/* <ListItem onClick={() => navigate("/dashboard")}>
-            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              <HomeIcon />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Home
-                </Typography>
-              }
-            />
-          </ListItem>
+        </List>
 
-          <ListItem onClick={() => navigate("/invoice-editor")}>
-            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Invoice Editor
-                </Typography>
-              }
-            />
-          </ListItem>
+        <Divider sx={{ my: 1 }} />
 
-          <ListItem onClick={() => navigate("/stock")}>
-            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              <QueryStatsIcon />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Stock
-                </Typography>
-              }
-            />
-          </ListItem> */}
-
-          {/* <ListItem onClick={() => navigate("*")}>
-            <ListItemIcon sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-              <SettingsIcon />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography sx={(theme: any) => ({ color: theme.palette.mode === 'light' ? theme.palette.primary.main : theme.palette.text.primary })}>
-                  Settings
-                </Typography>
-              }
-            />
-          </ListItem> */}
+        <List
+          subheader={
+            <ListSubheader component="div" sx={{ bgcolor: 'transparent' }}>
+              Quick Actions
+            </ListSubheader>
+          }
+        >
+          {quickActionRoutes.map((action) => (
+             <ListItemButton
+                key={action.key}
+                onClick={() => navigate(action.path)}
+                sx={commonItemStyles} // Apply the same consistent styles
+            >
+                <ListItemIcon>{action.icon}</ListItemIcon>
+                <ListItemText primary={action.text} />
+            </ListItemButton>
+          ))}
         </List>
       </Box>
     </Drawer>

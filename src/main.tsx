@@ -8,8 +8,7 @@ import  { AppThemeProvider } from './providers/AppThemeProvider'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HelmetProvider>
-      <AppThemeProvider>
-        
+      <AppThemeProvider>    
         <App />
       </AppThemeProvider>
     </HelmetProvider>

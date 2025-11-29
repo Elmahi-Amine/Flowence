@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+
 import {
   Card,
   CardContent,
@@ -97,7 +97,7 @@ const Products: React.FC = () => {
       {/* Search Bar */}
       <Paper
         component="form"
-        sx={{ p: "2px 4px", display: "flex", alignItems: "center", width: "900px", mb: 2 }}
+        sx={{ p: "2px 4px", display: "flex", alignItems: "center", width: "100%", minWidth:350,mb: 2 }}
       >
         <IconButton sx={{ p: "10px" }} aria-label="search parameter"><TuneIcon /></IconButton>
         <InputBase sx={{ ml: 1, flex: 1 }} placeholder="Search Product" inputProps={{ "aria-label": "search product" }} />
@@ -115,7 +115,7 @@ const Products: React.FC = () => {
             key={product.id}
             sx={{
               width: "100%",
-              minWidth: 600,
+              minWidth: 350,
               borderRadius: 3,
               boxShadow: 3,
               mb: 2,

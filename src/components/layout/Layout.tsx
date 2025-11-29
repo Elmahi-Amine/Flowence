@@ -28,7 +28,7 @@ const Layout: React.FC<LayoutProps> = ({ title, description, children }) => {
         <Sidebar />
 
         {/* Main content sits below fixed AppBar */}
-        <Box component="main" sx={{ mt: "64px", ml: `${drawerWidth}px`, p: 2 }}>
+        <Box component="main" sx={{ width: `calc(100vw - ${drawerWidth}px - 10px)`,display:'flex',mt: "64px", ml: `${drawerWidth}px`, p: 2 }}>
           {children}
         </Box>
     </>

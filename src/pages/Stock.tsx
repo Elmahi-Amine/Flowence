@@ -66,10 +66,10 @@ export const Stock = () => {
     const { isDarkMode } = darkModeContext;
 
   return (
-    <>
+    <div style={{flexGrow:1}}>
     <h3 style={{ marginBottom: "20px" }}>Product Stock</h3>
     <div style={{ width: "100%", marginTop:"10px",display: "flex", justifyContent: "center" }}>
-      <Box sx={{maxHeight: "80vh", overflowY: "auto", width: "600px", padding: "20px",  borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)"}}>
+      <Box sx={{height: "80vh", overflowY: "auto", width: "600px", padding: "20px",  borderRadius: "2px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)"}}>
         
 
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -147,7 +147,7 @@ export const Stock = () => {
         </ul>
       </Box>
       {/* Product Stock Overview */}
-      <Box sx={{ flexGrow: 1, margin: "10px",padding: "20px",textAlign: "center", borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+      <Box sx={{ height: "80vh",flexGrow: 1, padding: "20px",textAlign: "center", borderRadius: "2px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
         <div className="p-4 bg-white shadow rounded">
           <h2 className="text-lg font-semibold mb-4">Product Stock Overview</h2>
   
@@ -213,6 +213,6 @@ export const Stock = () => {
         </div>
       </Box>
     </div>
-    </>
+    </div>
   );
 };

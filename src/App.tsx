@@ -1,14 +1,16 @@
-//import './App.css'
+
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Index from "./pages/Index"
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import { Stock } from "./pages/Stock";
-import Test from "./pages/Test";
+
 import ProductStockDetails from "./pages/ProductStockDetails";
 import Products from "./pages/Products";
-import ProductForm from "./pages/ProductForm";
-
+import Operations from "./pages/Operations"
+import Operation from "./pages/Operation"
+import CreateOperation from "./pages/CreateOperation"
+import SalesReport from "./pages/SalesReport";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -20,12 +22,15 @@ const router = createBrowserRouter([
       { path: "help", element: <Login /> },
       { path: "stock/:sku", element: <ProductStockDetails/> },
       { path: "products", element: <Products /> },
-      { path: "products/:sku", element: <ProductForm/> },
+      { path: "operations", element: <Operations/>},
+      { path: "operations/operation/:id" ,element: <Operation />},
+      { path: "operations/new", element: <CreateOperation/>},
+      { path: "sales-reports", element:<SalesReport/>}
       //{ path: "*", element: <Dashboard /> } // Fallback for unknown routes within layout
     ],
   },
   { path: "/login", element: <Login /> },
-  { path: "*", element: <Test /> }, // go to test for now
+  { path: "*", element: <Login /> }, // go to test for now
 ]);
 
 export default function App() {
